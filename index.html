@@ -280,6 +280,7 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
           <div class="tool tp4-template" data-tp-id="tp4_jk" title="Charger la bascule JK avec horloge à 10 Hz" onclick="loadTP('tp4_jk')"><div class="tool-icon">🔁</div><span>Bascule JK</span><small>10 Hz • Partie 3</small></div>
           <div class="tool tp4-template" data-tp-id="tp4_counter" title="Charger le compteur asynchrone modulo 8" onclick="loadTP('tp4_counter')"><div class="tool-icon">🔢</div><span>Compteur modulo 8</span><small>3 JK • Partie 4</small></div>
         </div>
+        <button class="btn btn-sm" style="width:100%;justify-content:center;margin-top:8px" onclick="openTP4Report()">📄 Préparer le compte rendu TP4</button>
       </div>
       <div class="cat">
         <h4><i></i> Entrées / Sorties</h4>
@@ -694,11 +695,34 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
   <span style="font-size:10px">FSM Monastir • 2025 • Gratuit & Open</span>
 </footer>
 
+<div class="modal" id="tp4ReportModal" onclick="if(event.target===this) closeTP4Report()">
+  <div class="modal-card" style="max-width:960px">
+    <div class="modal-head"><h3 style="font-size:16px;font-weight:800">📄 Compte rendu TP4 — un seul fichier</h3><button class="btn" onclick="closeTP4Report()">✕ Fermer</button></div>
+    <div style="padding:16px;display:flex;flex-direction:column;gap:12px">
+      <div class="kv">
+        <p style="font-size:11px;color:var(--muted);line-height:1.6">Renseigne les informations, puis prépare et capture les 10 étapes dans l’ordre. « Préparer » charge le circuit et règle les entrées; « Capturer » enregistre le schéma simulé et, pour JK/compteur, l’analyseur. Tu peux aussi importer une capture d’écran de Multisim. Télécharge le rapport HTML autonome ou imprime-le en PDF.</p>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px">
+          <label style="font-size:10px;color:var(--muted)">Nom<input id="tp4ReportLastName" autocomplete="family-name" style="display:block;width:100%;margin-top:4px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text)" placeholder="Nom"></label>
+          <label style="font-size:10px;color:var(--muted)">Prénom<input id="tp4ReportFirstName" autocomplete="given-name" style="display:block;width:100%;margin-top:4px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text)" placeholder="Prénom"></label>
+          <label style="font-size:10px;color:var(--muted)">Groupe<input id="tp4ReportGroup" style="display:block;width:100%;margin-top:4px;padding:8px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text)" placeholder="TD / TP"></label>
+        </div>
+      </div>
+      <div id="tp4ReportSlots" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="tp4ReportFeedback" style="font-size:11px;color:var(--muted)" aria-live="polite">0 / 10 captures prêtes.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn" onclick="clearTP4ReportCaptures()">Effacer les captures</button>
+        <button class="btn" onclick="downloadTP4Report()">⬇ Télécharger le rapport HTML</button>
+        <button class="btn btn-primary" onclick="printTP4Report()">🖨 Imprimer / Enregistrer en PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="examplesModal" onclick="if(event.target===this) closeExamples()">
   <div class="modal-card">
     <div class="modal-head"><h3 style="font-size:16px;font-weight:800">📚 TPs Système Logique — FSM Monastir</h3><button class="btn" onclick="closeExamples()">✕ Fermer</button></div>
     <div style="padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px" id="tpGrid"></div>
-    <div style="padding:0 16px 16px"><div class="kv"><h4>Préparer le rendu TP</h4><p style="font-size:12px;color:var(--muted)">Pour un circuit combinatoire : charge un exemple → “Générer” → export CSV ou captures.<br><b style="color:#7dd3fc">TP3</b> : charge « Figure 1 » → onglet <b>📟</b> → <b>Burst</b> (ou Cycle) → l’analyseur trace A, B, S.<br><b style="color:#c4b5fd">TP4</b> : charge les quatre exemples « Partie 1–4 ». Teste RS dans l’ordre set → mémorisation → reset; teste D à 0 puis 1; pour JK et le compteur utilise <b>⏭ Front unique</b> ou <b>10 Hz</b>. Le tableau de référence inclut la remise à zéro à l’impulsion 8.</p><details class="tp-note"><summary>Checklist de rendu TP4 (selon la consigne)</summary><ul><li>Première page : nom, prénom et groupe; travail individuel.</li><li>Un seul fichier, avec tables et captures dans l’ordre.</li><li>Captures 1–4 : RS (schéma, set, mémorisation, reset) + table RS; 5–6 : bascule D; 7–8 : JK avec analyseur et formes d’onde; 9–10 : compteur modulo 8 et afficheur; ajouter la séquence d’impulsions 0–8.</li></ul></details></div></div>
+    <div style="padding:0 16px 16px"><div class="kv"><h4>Préparer le rendu TP</h4><p style="font-size:12px;color:var(--muted)">Pour un circuit combinatoire : charge un exemple → “Générer” → export CSV ou captures.<br><b style="color:#7dd3fc">TP3</b> : charge « Figure 1 » → onglet <b>📟</b> → <b>Burst</b> (ou Cycle) → l’analyseur trace A, B, S.<br><b style="color:#c4b5fd">TP4</b> : les quatre exemples sont aussi disponibles dans la palette sous « TP4 — Circuits prêts à charger ». Teste RS dans l’ordre set → mémorisation → reset; teste D à 0 puis 1; pour JK et le compteur utilise <b>⏭ Front unique</b> ou <b>10 Hz</b>. Le tableau de référence inclut la remise à zéro à l’impulsion 8. Pour assembler les 10 captures et les tableaux dans un document unique, ouvre <b>📄 Préparer le compte rendu TP4</b> depuis la palette.</p><details class="tp-note"><summary>Checklist de rendu TP4 (selon la consigne)</summary><ul><li>Première page : nom, prénom et groupe; travail individuel.</li><li>Un seul fichier, avec tables et captures dans l’ordre.</li><li>Captures 1–4 : RS (schéma, set, mémorisation, reset) + table RS; 5–6 : bascule D; 7–8 : JK avec analyseur et formes d’onde; 9–10 : compteur modulo 8 et afficheur; ajouter la séquence d’impulsions 0–8.</li></ul></details></div></div>
   </div>
 </div>
 
@@ -713,7 +737,7 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
       <div class="kv"><h4>5) Instruments TP3 — où ils sont</h4><p style="font-size:12px;color:var(--muted)">Comme dans Multisim (<b>Simulate ▸ Instruments</b>) : menu <b>🎛️ Simulate ▾</b> en haut → <b>Word Generator</b>, <b>Logic Analyzer</b>, <b>Logic Converter</b> (l’instrument choisi est mis en évidence dans l’onglet 📟).</p></div>
       <div class="kv"><h4>6) Instruments TP3 (onglet 📟 Analyseur)</h4><p style="font-size:12px;color:var(--muted)"><b>Générateur de mots</b> : édite la fenêtre de mots (0000→0003), puis <b>Step</b> (1 mot), <b>Burst</b> (toute la séquence) ou <b>Cycle</b> (en boucle) — Sortie 0 → B, Sortie 1 → A comme au TP.<br><b>Analyseur logique</b> : Clocks/div = 1, Internal Clock = 10 Hz, Clock Source = Internal → chronogrammes de A, B et S (1 division = 1 mot).<br><b>Convertisseur logique</b> : les 6 boutons Conversions (circuit → table, table → équation, équation simplifiée, équation → table, équation → circuit, réalisation NAND).</p></div>
       <div class="kv"><h4>7) Table intelligente</h4><p style="font-size:12px;color:var(--muted)">Active <b>Mode intelligent</b> à droite → la table affiche automatiquement <b>entrées | intermédiaires (b̅, a·b, etc.) | sortie</b>. Désactive pour n’avoir que entrées+sortie.</p></div>
-      <div class="kv"><h4>8) TP4 — bascules</h4><p style="font-size:12px;color:var(--muted)">Dans <b>📚 TPs FSM</b>, charge les exemples RS (deux NOR bouclés), D (deux NOR + NOT), JK (J=K=1) ou compteur asynchrone modulo 8. Clique <b>⏭ Front unique</b> pour envoyer une impulsion sans attendre, ou règle l’horloge sur <b>10 Hz</b> et démarre-la. Les circuits séquentiels ne sont pas des tables combinatoires : utilise la référence TP4 et l’onglet <b>📟 Analyseur</b>.</p></div>
+      <div class="kv"><h4>8) TP4 — bascules</h4><p style="font-size:12px;color:var(--muted)">Clique un des quatre modèles dans la palette « TP4 — Circuits prêts à charger » (ou ouvre <b>📚 TPs FSM</b>). RS utilise deux NOR, D deux NOR + NOT, JK J=K=1; le compteur est asynchrone modulo 8. Clique <b>⏭ Front unique</b> ou règle l’horloge sur <b>10 Hz</b>. Pour le rendu en un seul fichier, ouvre <b>📄 Préparer le compte rendu TP4</b>, prépare/capture chaque étape ou importe une image, puis télécharge le HTML ou imprime en PDF. Les circuits séquentiels ne sont pas des tables combinatoires : consulte la référence TP4 et l’onglet <b>📟 Analyseur</b>.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">100% gratuit</span><span class="chip">Aucune install</span><span class="chip">Hors-ligne</span><span class="chip">Fait pour FSM</span></div>
     </div>
   </div>
@@ -3581,6 +3605,177 @@ function loadTP(id){
   tp.build(); activeTpId=id; closeExamples();
   try{ wgSyncToCircuit(); }catch(e){}
   generateTruthTable(); drawAnalyzer(); switchTab('truth');
+}
+
+const TP4_REPORT_STEPS=[
+  {id:1,tp:'tp4_rs',title:'Capture 1 — Schéma de la bascule RS',note:'Bascule RS construite avec deux portes NOR croisées.'},
+  {id:2,tp:'tp4_rs',title:'Capture 2 — RS : S=1, R=0',note:'État set : Q=1 et Q̅=0.'},
+  {id:3,tp:'tp4_rs',title:'Capture 3 — RS : S=0, R=0',note:'Mémorisation de l’état set précédent.'},
+  {id:4,tp:'tp4_rs',title:'Capture 4 — RS : S=0, R=1',note:'État reset : Q=0 et Q̅=1.'},
+  {id:5,tp:'tp4_d',title:'Capture 5 — Verrou D : D=1',note:'Montage à deux NOR et un inverseur.'},
+  {id:6,tp:'tp4_d',title:'Capture 6 — Verrou D : D=0',note:'Le verrou suit D et produit Q̅ complémentaire.'},
+  {id:7,tp:'tp4_jk',title:'Capture 7 — Bascule JK et analyseur',note:'J=K=1, horloge à 10 Hz; voies J, K, CLK, Q et Q̅.'},
+  {id:8,tp:'tp4_jk',title:'Capture 8 — Chronogrammes JK (J=K=1)',note:'Huit fronts montants montrent le basculement de Q.'},
+  {id:9,tp:'tp4_counter',title:'Capture 9 — Compteur asynchrone modulo 8',note:'Trois bascules JK en cascade et afficheur hexadécimal.'},
+  {id:10,tp:'tp4_counter',title:'Capture 10 — Compteur en fonctionnement',note:'Compteur actif avec valeur visible sur l’afficheur.'},
+];
+let tp4ReportCaptures=Object.create(null);
+function openTP4Report(){ renderTP4ReportSlots(); document.getElementById('tp4ReportModal').classList.add('open'); }
+function closeTP4Report(){ document.getElementById('tp4ReportModal').classList.remove('open'); }
+function renderTP4ReportSlots(){
+  const target=document.getElementById('tp4ReportSlots'); if(!target) return;
+  target.innerHTML=TP4_REPORT_STEPS.map(step=>`<div class="kv" style="display:grid;grid-template-columns:1fr;gap:8px;align-items:center;padding:10px">
+    <div><b style="font-size:11px">${step.title}</b><div style="font-size:10px;color:var(--muted);margin-top:3px">${step.note}</div><span id="tp4ReportStatus${step.id}" style="display:inline-block;font-size:9px;color:var(--muted);margin-top:5px">À capturer</span></div>
+    <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end"><button class="btn btn-sm" onclick="prepareTP4ReportSlot(${step.id})">⚙ Préparer</button><button class="btn btn-sm btn-primary" onclick="captureTP4ReportSlot(${step.id})">📸 Capturer</button><label class="btn btn-sm" style="cursor:pointer">Importer image<input type="file" accept="image/*" style="display:none" onchange="importTP4ReportImage(${step.id},this)"></label></div>
+    <img id="tp4ReportThumb${step.id}" alt="Aperçu de la capture ${step.id}" style="display:none;grid-column:1/-1;max-width:100%;max-height:120px;object-fit:contain;border-radius:6px;background:#fff;padding:4px">
+  </div>`).join('');
+  updateTP4ReportProgress();
+}
+function updateTP4ReportProgress(){
+  const count=TP4_REPORT_STEPS.filter(step=>!!tp4ReportCaptures[step.id]).length;
+  const feedback=document.getElementById('tp4ReportFeedback');
+  if(feedback) feedback.textContent=count+' / '+TP4_REPORT_STEPS.length+' captures prêtes. Les captures sont conservées dans cette session jusqu’au téléchargement du rapport.';
+  TP4_REPORT_STEPS.forEach(step=>{
+    const shot=tp4ReportCaptures[step.id], status=document.getElementById('tp4ReportStatus'+step.id), thumb=document.getElementById('tp4ReportThumb'+step.id);
+    if(status) status.textContent=shot?(shot.externalImage?'Image importée':'Capture du simulateur enregistrée'):'À capturer';
+    if(thumb){ const src=shot&&(shot.externalImage||shot.circuit||shot.analyzer); thumb.src=src||''; thumb.style.display=src?'block':'none'; }
+  });
+}
+function tp4ReportSetInput(name,value){
+  const input=components.find(c=>c.type==='INPUT'&&c.name===name);
+  if(!input) throw new Error('Entrée introuvable : '+name);
+  input.state=value?1:0; simulate(); render(); recordAnalyzerSample(null); drawChrono();
+}
+function prepareTP4ReportSlot(id){
+  const step=TP4_REPORT_STEPS.find(s=>s.id===id); if(!step) return false;
+  const ensure=tpId=>{ if(activeTpId!==tpId) loadTP(tpId); };
+  const q=()=>{ const led=components.find(c=>c.type==='LED'&&c.name==='Q'); return !!(led&&led.inputs[0]); };
+  if(id===1) ensure('tp4_rs');
+  else if(id===2){ ensure('tp4_rs'); tp4ReportSetInput('S',1); tp4ReportSetInput('R',0); }
+  else if(id===3){ ensure('tp4_rs'); if(!q()){tp4ReportSetInput('S',1);tp4ReportSetInput('R',0);} tp4ReportSetInput('S',0); tp4ReportSetInput('R',0); }
+  else if(id===4){ ensure('tp4_rs'); if(!q()){tp4ReportSetInput('S',1);tp4ReportSetInput('R',0);} tp4ReportSetInput('S',0); tp4ReportSetInput('R',1); }
+  else if(id===5){ ensure('tp4_d'); tp4ReportSetInput('D',1); }
+  else if(id===6){ ensure('tp4_d'); const d=components.find(c=>c.type==='INPUT'&&c.name==='D'); if(!d||!d.state) tp4ReportSetInput('D',1); tp4ReportSetInput('D',0); }
+  else if(id===7){ ensure('tp4_jk'); tp4ReportSetInput('J',1); tp4ReportSetInput('K',1); }
+  else if(id===8){ ensure('tp4_jk'); tp4ReportSetInput('J',1); tp4ReportSetInput('K',1); for(let i=0;i<8;i++) pulseClockOnce(); }
+  else if(id===9){ if(activeTpId!=='tp4_counter'||tp4CounterSnapshot().value!==0) loadTP('tp4_counter'); }
+  else if(id===10){ ensure('tp4_counter'); if(tp4CounterSnapshot().value===0) for(let i=0;i<5;i++) pulseClockOnce(); }
+  const feedback=document.getElementById('tp4ReportFeedback');
+  if(feedback) feedback.textContent='Étape préparée : '+step.title+'. Clique « Capturer » ou importe une image Multisim.';
+  return true;
+}
+function tp4ReportEscape(value){ return String(value==null?'':value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+function tp4ReportCircuitSvgDataUrl(){
+  if(!components.length) return '';
+  const pad=44, minX=Math.min(...components.map(c=>c.x))-pad, minY=Math.min(...components.map(c=>c.y))-pad;
+  const maxX=Math.max(...components.map(c=>c.x+c.w))+pad, maxY=Math.max(...components.map(c=>c.y+c.h))+pad;
+  const width=Math.max(240,maxX-minX), height=Math.max(160,maxY-minY);
+  const wiresSvg=wires.map(w=>{
+    const f=components.find(c=>c.id===w.from.id), t=components.find(c=>c.id===w.to.id); if(!f||!t) return '';
+    const df=DEF[f.type], dt=DEF[t.type];
+    const yf=df.outs===1?0.5:(w.from.port+1)/(df.outs+1), yt=dt.ins===1?0.5:(w.to.port+1)/(dt.ins+1);
+    const x1=f.x+f.w,y1=f.y+f.h*yf,x2=t.x,y2=t.y+t.h*yt,mx=(x1+x2)/2,v=f.outputs[w.from.port]?1:0;
+    return `<path d="M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${v?'#16a34a':'#475569'}" stroke-width="3"/>`;
+  }).join('');
+  const nodes=components.map(c=>{
+    const led=c.type==='LED', active=led&&c.inputs[0]===1;
+    let state='';
+    if(c.type==='INPUT'||c.type==='CLOCK') state=(c.state?1:0)+' • '+(c.state?'ON':'OFF');
+    else if(led) state=c.inputs[0]?'1 • ON':'0 • OFF';
+    else if(c.type==='DISPLAY7') state='HEX '+((c.inputs[0]|0)+(c.inputs[1]<<1)+(c.inputs[2]<<2)+(c.inputs[3]<<3)).toString(16).toUpperCase();
+    else state=c.outputs.map(v=>v?1:0).join(' ');
+    const fill=led?(active?'#dcfce7':'#f1f5f9'):'#e2e8f0';
+    return `<g><rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="10" fill="${fill}" stroke="#334155" stroke-width="2"/><text x="${c.x+c.w/2}" y="${c.y+18}" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700" fill="#0f172a">${tp4ReportEscape(c.name)}</text><text x="${c.x+c.w/2}" y="${c.y+c.h/2+3}" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#334155">${tp4ReportEscape(c.type)}</text><text x="${c.x+c.w/2}" y="${c.y+c.h-7}" text-anchor="middle" font-family="Arial,sans-serif" font-size="10" fill="#475569">${tp4ReportEscape(state)}</text></g>`;
+  }).join('');
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width*2}" height="${height*2}" viewBox="${minX} ${minY} ${width} ${height}"><rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="#ffffff"/><defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#cbd5e1"/></pattern></defs><rect x="${minX}" y="${minY}" width="${width}" height="${height}" fill="url(#dots)"/>${wiresSvg}${nodes}<text x="${maxX-8}" y="${maxY-6}" text-anchor="end" font-family="Arial,sans-serif" font-size="9" fill="#64748b">LogicLab FSM • ${tp4ReportEscape(new Date().toLocaleString())}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function tp4ReportAnalyzerSvgDataUrl(){
+  const sigs=analyzerSignals(), samples=anSamples, width=820, rowH=52, top=28, height=Math.max(170,top+sigs.length*rowH+22), left=130, plotW=width-left-18;
+  const rows=sigs.map((sig,r)=>{
+    const y=top+r*rowH, hi=y+10, lo=y+37, color=AN_COLORS[r%AN_COLORS.length];
+    let path='',previousY=null;
+    samples.forEach((sample,i)=>{
+      const x=left+(samples.length<=1?0:i*plotW/(samples.length-1)), level=(sample.vals[sigs.indexOf(sig)]||0)?hi:lo;
+      if(i===0) path=`M ${x} ${level}`;
+      else path+=` L ${x} ${previousY} L ${x} ${level}`;
+      previousY=level;
+    });
+    if(samples.length) path+=` L ${left+plotW} ${previousY}`;
+    return `<line x1="${left}" y1="${y+46}" x2="${width-8}" y2="${y+46}" stroke="#273449"/><text x="10" y="${y+23}" font-family="Arial,sans-serif" font-size="13" fill="#e2e8f0">D${r+1} ${tp4ReportEscape(sig.name)}</text>${path?`<path d="${path}" fill="none" stroke="${color}" stroke-width="2.4" stroke-linejoin="round"/>`:''}`;
+  }).join('');
+  const prompt=samples.length?'':'<text x="140" y="55" font-family="Arial,sans-serif" font-size="13" fill="#94a3b8">Aucun échantillon — lance l’horloge ou envoie des fronts.</text>';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" rx="10" fill="#0a0f1c"/><text x="${left}" y="18" font-family="Arial,sans-serif" font-size="10" fill="#94a3b8">LogicLab FSM • ${sigs.length} voie(s) • ${samples.length} échantillon(s)</text>${rows}${prompt}</svg>`;
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
+function tp4ReportStateSummary(){
+  const inputs=components.filter(c=>c.type==='INPUT'&&!isConstInput(c)).map(c=>c.name+'='+c.state).join(', ');
+  const outputs=components.filter(c=>c.type==='LED').map(c=>c.name+'='+(c.inputs[0]?1:0)).join(', ');
+  return [inputs?'Entrées : '+inputs:'',outputs?'Sorties : '+outputs:''].filter(Boolean).join(' • ');
+}
+function captureTP4ReportSlot(id){
+  const step=TP4_REPORT_STEPS.find(s=>s.id===id); if(!step) return false;
+  if(activeTpId!==step.tp){ alert('Prépare d’abord le circuit correspondant à cette capture.'); return false; }
+  if((id===8||id===10)&&!anSamples.length){ alert('Cette capture nécessite des fronts d’horloge. Clique d’abord sur Préparer.'); return false; }
+  const circuit=tp4ReportCircuitSvgDataUrl(); if(!circuit){ alert('Aucun circuit à capturer.'); return false; }
+  const analyzer=[7,8,10].includes(id)?tp4ReportAnalyzerSvgDataUrl():'';
+  tp4ReportCaptures[id]={circuit,analyzer,summary:tp4ReportStateSummary(),capturedAt:new Date().toLocaleString()};
+  updateTP4ReportProgress();
+  return true;
+}
+function importTP4ReportImage(id,input){
+  const file=input&&input.files&&input.files[0]; if(!file) return;
+  if(!file.type.startsWith('image/')){ alert('Choisis un fichier image (PNG, JPG, WebP…).'); input.value=''; return; }
+  const reader=new FileReader();
+  reader.onload=()=>{ tp4ReportCaptures[id]={externalImage:String(reader.result),summary:'Capture importée depuis un fichier image.',capturedAt:new Date().toLocaleString()}; updateTP4ReportProgress(); };
+  reader.onerror=()=>alert('Impossible de lire cette image.');
+  reader.readAsDataURL(file);
+}
+function clearTP4ReportCaptures(){ tp4ReportCaptures=Object.create(null); updateTP4ReportProgress(); }
+function tp4ReportTable(headers,rows){ return `<table><thead><tr>${headers.map(h=>`<th>${tp4ReportEscape(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map(cell=>`<td>${tp4ReportEscape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`; }
+function tp4ReportCaptureHtml(step){
+  const shot=tp4ReportCaptures[step.id];
+  if(!shot) return `<section class="capture"><h3>${tp4ReportEscape(step.title)}</h3><div class="missing">Capture non ajoutée — prépare puis capture l’étape, ou importe une image.</div></section>`;
+  const media=shot.externalImage?`<figure><img src="${tp4ReportEscape(shot.externalImage)}" alt="${tp4ReportEscape(step.title)}"><figcaption>Image importée</figcaption></figure>`:`<div class="images">${shot.circuit?`<figure><img src="${tp4ReportEscape(shot.circuit)}" alt="Schéma ${tp4ReportEscape(step.title)}"><figcaption>Schéma du simulateur web</figcaption></figure>`:''}${shot.analyzer?`<figure><img src="${tp4ReportEscape(shot.analyzer)}" alt="Analyseur ${tp4ReportEscape(step.title)}"><figcaption>Chronogrammes de l’analyseur logique</figcaption></figure>`:''}</div>`;
+  return `<section class="capture"><h3>${tp4ReportEscape(step.title)}</h3><p>${tp4ReportEscape(step.note)}</p>${media}${shot.summary?`<p class="summary">${tp4ReportEscape(shot.summary)}</p>`:''}<small>Capture enregistrée le ${tp4ReportEscape(shot.capturedAt||'')}</small></section>`;
+}
+function buildTP4ReportHtml(){
+  const last=tp4ReportEscape(document.getElementById('tp4ReportLastName').value.trim());
+  const first=tp4ReportEscape(document.getElementById('tp4ReportFirstName').value.trim());
+  const group=tp4ReportEscape(document.getElementById('tp4ReportGroup').value.trim());
+  const capture=id=>tp4ReportCaptureHtml(TP4_REPORT_STEPS.find(s=>s.id===id));
+  const rs=tp4ReportTable(['R','S','Q suivant','Q̅ suivant','Fonction'],[['0','0','Q précédent','Q̅ précédent','Mémorisation'],['0','1','1','0','Set — mise à 1'],['1','0','0','1','Reset — mise à 0'],['1','1','X','X','État interdit']]);
+  const d=tp4ReportTable(['D','Q','Q̅','Fonction'],[['0','0','1','Reset'],['1','1','0','Set']]);
+  const jk=tp4ReportTable(['J','K','Q suivant','Fonction au front montant'],[['0','0','Q précédent','Mémorisation'],['0','1','0','Reset'],['1','0','1','Set'],['1','1','Q̅ précédent','Toggle']]);
+  const countRows=Array.from({length:9},(_,pulse)=>{const value=pulse%8; return [String(pulse),String(value&1),String((value>>1)&1),String((value>>2)&1),String(value)+(pulse===8?' — retour modulo 8':'')];});
+  const counter=tp4ReportTable(['Impulsion','Q2','Q1','Q0','Valeur décimale'],countRows);
+  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compte rendu TP4</title><style>
+    @page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:11pt Arial,sans-serif;color:#172033;line-height:1.45;margin:0}.cover{min-height:260mm;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-after:always}.cover h1{font-size:28pt;margin:0 0 10mm}.cover h2{font-size:16pt;color:#43516a;margin:0 0 15mm}.ident{margin:4mm auto;width:85%;text-align:left;border:1px solid #aab6c7;padding:8mm;line-height:2}.section{page-break-before:always}.section h2{border-bottom:2px solid #1d4ed8;padding-bottom:3mm;margin:0 0 5mm;color:#123}.capture{border:1px solid #cbd5e1;border-radius:5px;padding:4mm;margin:4mm 0;page-break-inside:avoid}.capture h3{font-size:13pt;margin:0 0 2mm}.capture p{margin:1mm 0 3mm}.images{display:grid;grid-template-columns:1fr;gap:3mm}.capture img{max-width:100%;max-height:110mm;object-fit:contain;display:block;margin:auto}.capture figure{margin:2mm 0;text-align:center}.capture figcaption{font-size:9pt;color:#526078;margin-top:1mm}.summary{font-size:9pt;color:#334155}.capture small{font-size:8pt;color:#64748b}.missing{border:1px dashed #b91c1c;padding:5mm;color:#991b1b}.table-wrap{margin:5mm 0 8mm}table{width:100%;border-collapse:collapse;font-size:10pt;margin-top:2mm}th,td{border:1px solid #64748b;padding:2.5mm;text-align:center}th{background:#e2e8f0}td:last-child{text-align:left}.note{font-size:9pt;color:#475569}@media print{.section{break-before:page}.capture{break-inside:avoid}.cover{break-after:page}}
+  </style></head><body><section class="cover"><h1>Compte rendu — TP4</h1><h2>Bascules RS, D, JK et compteur asynchrone modulo 8</h2><div class="ident"><b>Nom :</b> ${last}<br><b>Prénom :</b> ${first}<br><b>Groupe :</b> ${group}<br><b>Travail :</b> individuel</div><p>Simulation et captures réalisées avec LogicLab FSM, ou images importées depuis NI Multisim.</p><p>Les captures et tableaux sont regroupés ici dans l’ordre demandé.</p></section>
+    <section class="section"><h2>Partie 1 — Bascule RS à portes NOR</h2>${capture(1)}${capture(2)}${capture(3)}${capture(4)}<div class="table-wrap"><h3>Tableau de vérité (ordre R, S)</h3>${rs}</div></section>
+    <section class="section"><h2>Partie 2 — Verrou D (deux NOR et un inverseur)</h2>${capture(5)}${capture(6)}<div class="table-wrap"><h3>Résumé des états D</h3>${d}</div></section>
+    <section class="section"><h2>Partie 3 — Bascule JK et analyseur logique</h2>${capture(7)}${capture(8)}<div class="table-wrap"><h3>Table caractéristique JK (front montant)</h3>${jk}</div></section>
+    <section class="section"><h2>Partie 4 — Compteur asynchrone modulo 8</h2>${capture(9)}${capture(10)}<div class="table-wrap"><h3>Séquence d’impulsions (ordre Q2, Q1, Q0)</h3>${counter}</div><p class="note">Convention de câblage : Q2 est relié à l’entrée A (bit de poids faible) de l’afficheur; Q1 à B et Q0 à C.</p></section>
+    </body></html>`;
+}
+function validateTP4Report(){
+  const fields=['tp4ReportLastName','tp4ReportFirstName','tp4ReportGroup'];
+  if(fields.some(id=>!document.getElementById(id).value.trim())){ alert('Renseigne le nom, le prénom et le groupe avant de générer le rapport.'); return false; }
+  const missing=TP4_REPORT_STEPS.filter(step=>!tp4ReportCaptures[step.id]).map(step=>String(step.id));
+  if(missing.length){ alert('Captures manquantes : '+missing.join(', ')+'. Prépare et capture ces étapes, ou importe leurs images.'); return false; }
+  return true;
+}
+function downloadTP4Report(){
+  if(!validateTP4Report()) return false;
+  const blob=new Blob([buildTP4ReportHtml()],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Compte_rendu_TP4.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return true;
+}
+function printTP4Report(){
+  if(!validateTP4Report()) return false;
+  const reportWindow=window.open('','_blank');
+  if(!reportWindow){ alert('Autorise les fenêtres contextuelles pour imprimer ou enregistrer le rapport en PDF.'); return false; }
+  reportWindow.document.open();reportWindow.document.write(buildTP4ReportHtml());reportWindow.document.close();
+  setTimeout(()=>{reportWindow.focus();reportWindow.print();},500);return true;
 }
 /* ---------- Simulate ▸ Instruments (localisation de l'instrument, comme au TP) ---------- */
 function toggleSimMenu(e){

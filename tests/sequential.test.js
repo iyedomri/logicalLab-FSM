@@ -107,6 +107,10 @@ const testHooks = `
     toggleClock,
     pulseClockOnce,
     loadSaved,
+    get reportCaptures(){ return tp4ReportCaptures; },
+    prepareTP4ReportSlot,
+    captureTP4ReportSlot,
+    buildTP4ReportHtml,
     simulate,
     evaluateComponent,
     toggleInput,
@@ -300,4 +304,27 @@ assert.match(html, /<th>Impulsion<\/th><th>Q2<\/th><th>Q1<\/th><th>Q0<\/th><th>V
 assert.match(html, /<tr><td>1<\/td><td class="val-1">1<\/td><td>0<\/td><td>0<\/td><td>1<\/td><\/tr>/);
 assert.match(html, /8<\/td><td>0<\/td><td>0<\/td><td>0<\/td><td>0 — retour modulo 8/);
 
-console.log('PASS: RS/D/JK/DFF behavior, manual and periodic clocks, analyzer timestamps/readout, modulo-8 counter/display, saved-circuit cleanup, combinational AND, and ALU1 palette/function.');
+// The report builder prepares all ten requested captures and assembles one printable document.
+assert.match(html, /id="tp4ReportModal"/);
+assert.match(html, /Compte rendu TP4 — un seul fichier/);
+document.getElementById('tp4ReportLastName').value = 'Test';
+document.getElementById('tp4ReportFirstName').value = 'Noor';
+document.getElementById('tp4ReportGroup').value = 'TD1TP1';
+const reportCircuitIds = {};
+for (let id = 1; id <= 10; id++) {
+  assert.equal(app.prepareTP4ReportSlot(id), true, `prepare report capture ${id}`);
+  if ([2, 5, 7, 9].includes(id)) reportCircuitIds[id] = app.components[0].id;
+  if (id === 3 || id === 4) assert.equal(app.components[0].id, reportCircuitIds[2], 'RS states should continue in one simulation');
+  if (id === 6) assert.equal(app.components[0].id, reportCircuitIds[5], 'D captures should use the same loaded circuit');
+  if (id === 8) assert.equal(app.components[0].id, reportCircuitIds[7], 'JK waveform should use the circuit from capture 7');
+  if (id === 10) assert.equal(app.components[0].id, reportCircuitIds[9], 'counter run should continue from the circuit in capture 9');
+  assert.equal(app.captureTP4ReportSlot(id), true, `capture report slot ${id}`);
+}
+assert.equal(Object.keys(app.reportCaptures).length, 10);
+const reportHtml = app.buildTP4ReportHtml();
+assert.match(reportHtml, /Nom :<\/b> Test/);
+assert.match(reportHtml, /Capture 10 — Compteur en fonctionnement/);
+assert.match(reportHtml, /Chronogrammes de l’analyseur logique/);
+assert.doesNotMatch(reportHtml, /Capture non ajoutée/);
+
+console.log('PASS: TP4 sequential behavior, clocks/analyzer, modulo-8 sequence, ALU1, and complete one-file report workflow.');
