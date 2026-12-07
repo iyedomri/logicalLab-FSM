@@ -245,7 +245,7 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
     <div class="logo-icon">◉</div>
     <div>
       <h1>LogicLab FSM - Not multisim</h1>
-      <p>TP3 : Générateur de mots • Analyseur logique • Convertisseur logique — FSM Monastir • by Iyed Omri</p>
+      <p>TP3 : Instruments logiques • TP4 : Bascules RS, D, JK & compteur modulo 8 — FSM Monastir • by Iyed Omri</p>
     </div>
   </div>
   <div class="header-actions">
@@ -304,7 +304,8 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
       <div class="cat">
         <h4><i></i> Séquentiel & Architecture</h4>
         <div class="grid2">
-          <div class="tool" data-type="DFF" onclick="selectTool('DFF')"><div class="tool-icon">🧠</div><span>Bascule D</span><small>Mémoire 1b</small></div>
+          <div class="tool" data-type="DFF" onclick="selectTool('DFF')"><div class="tool-icon">🧠</div><span>Bascule D</span><small>Front montant</small></div>
+          <div class="tool" data-type="JKFF" onclick="selectTool('JKFF')"><div class="tool-icon">🔁</div><span>Bascule JK</span><small>J / K / CLK</small></div>
           <div class="tool" data-type="RS" onclick="selectTool('RS')"><div class="tool-icon">🔒</div><span>Bascule RS</span><small>Set/Reset</small></div>
           <div class="tool" data-type="REG4" onclick="selectTool('REG4')"><div class="tool-icon">📦</div><span>Registre 4b</span><small>Stockage</small></div>
           <div class="tool" data-type="ALU1" onclick="selectTool('ALU1')"><div class="tool-icon">💻</div><span>UAL 1-bit</span><small>Archi Ordi</small></div>
@@ -334,7 +335,8 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
       <button class="btn btn-sm" onclick="clearWires()">🧹 Fils</button>
       <button class="btn btn-sm" onclick="newCircuit()">🗑️ Tout effacer</button>
       <button class="btn btn-sm" onclick="autoLayout()">✨ Ranger</button>
-      <button class="btn btn-sm" style="background:#1e293b" onclick="toggleClock()">⏯️ Horloge</button>
+      <button class="btn btn-sm" style="background:#1e293b" onclick="toggleClock()" title="Démarrer / arrêter l’horloge périodique">⏯️ Horloge</button>
+      <button class="btn btn-sm" onclick="pulseClockOnce()" title="Envoyer un cycle complet (front montant puis retour bas), utile pour tester les bascules">⏭ Front unique</button>
       <input id="clkHz" type="number" value="1" min="1" max="100" step="1" title="Fréquence horloge (Hz)" onchange="if(clockOn){toggleClock();toggleClock();}" style="width:50px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px;font-size:11px;font-family:'JetBrains Mono'">
       <span style="font-size:10px;color:var(--muted)">Hz</span>
       <span class="badge-success badge" id="wireHelp">Fil: sortie → entrée</span>
@@ -393,6 +395,53 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
         <h4>🗺️ Tableau de Karnaugh <small style="color:var(--muted);font-weight:400"> (2 à 4 var.)</small></h4>
         <div id="kmapContainer" style="margin-top:8px"></div>
         <p id="kmapHint" style="font-size:10px;color:var(--muted);margin-top:6px;line-height:1.5"></p>
+      </div>
+      <div class="kv" id="tp4ReferenceCard">
+        <h4>📘 TP4 — Bascules & compteur modulo 8</h4>
+        <p style="font-size:10px;color:var(--muted);line-height:1.5;margin-bottom:8px">Charge les circuits prêts à tester dans <b>📚 TPs FSM</b>. Pour RS et D, commute les entrées; pour JK et le compteur, utilise <b>⏭ Front unique</b> ou l’horloge à 10 Hz puis consulte l’analyseur logique.</p>
+        <details class="tp-note" open>
+          <summary>Partie 1 — Bascule RS à deux portes NOR</summary>
+          <div style="overflow-x:auto;margin-top:8px"><table class="truth-table"><thead><tr><th>R</th><th>S</th><th>Q suivant</th><th>Q̅ suivant</th><th>Fonction</th></tr></thead><tbody>
+            <tr><td>0</td><td>0</td><td>Q précédent</td><td>Q̅ précédent</td><td>Mémorisation</td></tr>
+            <tr><td>0</td><td>1</td><td class="val-1">1</td><td class="val-0">0</td><td>Set — mise à 1</td></tr>
+            <tr><td>1</td><td>0</td><td class="val-0">0</td><td class="val-1">1</td><td>Reset — mise à 0</td></tr>
+            <tr><td>1</td><td>1</td><td>X</td><td>X</td><td>État interdit</td></tr>
+          </tbody></table></div>
+          <p style="font-size:10px;color:var(--muted);margin-top:6px">Séquence du TP : S=1,R=0 → mémorisation avec S=R=0 → S=0,R=1.</p>
+        </details>
+        <details class="tp-note">
+          <summary>Partie 2 — Bascule D avec deux NOR et un inverseur</summary>
+          <div style="overflow-x:auto;margin-top:8px"><table class="truth-table"><thead><tr><th>D</th><th>Q</th><th>Q̅</th><th>Fonction</th></tr></thead><tbody>
+            <tr><td>0</td><td class="val-0">0</td><td class="val-1">1</td><td>Reset</td></tr>
+            <tr><td>1</td><td class="val-1">1</td><td class="val-0">0</td><td>Set</td></tr>
+          </tbody></table></div>
+          <p style="font-size:10px;color:var(--muted);margin-top:6px">Le circuit de ce TP est un verrou D sans horloge : D pilote S et D̅ pilote R.</p>
+        </details>
+        <details class="tp-note">
+          <summary>Partie 3 — Bascule JK (front montant)</summary>
+          <div style="overflow-x:auto;margin-top:8px"><table class="truth-table"><thead><tr><th>J</th><th>K</th><th>Q suivant</th><th>Fonction au front CLK</th></tr></thead><tbody>
+            <tr><td>0</td><td>0</td><td>Q précédent</td><td>Mémorisation</td></tr>
+            <tr><td>0</td><td>1</td><td class="val-0">0</td><td>Reset</td></tr>
+            <tr><td>1</td><td>0</td><td class="val-1">1</td><td>Set</td></tr>
+            <tr><td>1</td><td>1</td><td>Q̅ précédent</td><td>Toggle — inversion</td></tr>
+          </tbody></table></div>
+          <p style="font-size:10px;color:var(--muted);margin-top:6px">Avec J=K=1, Q change à chaque front montant; la sortie Q̅ reste complémentaire.</p>
+        </details>
+        <details class="tp-note">
+          <summary>Partie 4 — Compteur asynchrone modulo 8 (impulsions 0 à 8)</summary>
+          <div style="overflow-x:auto;margin-top:8px"><table class="truth-table"><thead><tr><th>Impulsion</th><th>Q2</th><th>Q1</th><th>Q0</th><th>Valeur déc.</th></tr></thead><tbody>
+            <tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+            <tr><td>1</td><td class="val-1">1</td><td>0</td><td>0</td><td>1</td></tr>
+            <tr><td>2</td><td>0</td><td class="val-1">1</td><td>0</td><td>2</td></tr>
+            <tr><td>3</td><td class="val-1">1</td><td class="val-1">1</td><td>0</td><td>3</td></tr>
+            <tr><td>4</td><td>0</td><td>0</td><td class="val-1">1</td><td>4</td></tr>
+            <tr><td>5</td><td class="val-1">1</td><td>0</td><td class="val-1">1</td><td>5</td></tr>
+            <tr><td>6</td><td>0</td><td class="val-1">1</td><td class="val-1">1</td><td>6</td></tr>
+            <tr><td>7</td><td class="val-1">1</td><td class="val-1">1</td><td class="val-1">1</td><td>7</td></tr>
+            <tr><td>8</td><td>0</td><td>0</td><td>0</td><td>0 — retour modulo 8</td></tr>
+          </tbody></table></div>
+          <p style="font-size:10px;color:var(--muted);margin-top:6px">La table suit l’ordre demandé Q2, Q1, Q0. Q2 est le bit de poids faible (relié à l’entrée A / bit 0 de l’afficheur). Le compte rendu fourni présentait les colonnes dans l’ordre Q0, Q1, Q2 et s’arrêtait à l’impulsion 7.</p>
+        </details>
       </div>
       <div class="kv">
         <h4>🎓 Exemple intelligent</h4>
@@ -507,7 +556,7 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
         </details>
       </div>
       <div class="kv flashable" id="anInstrumentCard" style="margin-top:10px">
-        <h4>📟 Analyseur Logique <small style="color:var(--muted);font-weight:400">(Logic Analyzer — TP3)</small></h4>
+        <h4>📟 Analyseur Logique <small style="color:var(--muted);font-weight:400">(Logic Analyzer — TP3 / TP4)</small></h4>
 
         <div class="an-row">
           <label for="anClocks">Clocks / div</label>
@@ -555,6 +604,14 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
             <li><b>Branchement</b> : voie 3 → <b>S</b>, voie 1 → <b>A</b>, voie 2 → <b>B</b>.</li>
             <li>Lecture : niveau <b>haut = 1</b>, <b>bas = 0</b> ; on compare les transitions de A et B avec S.</li>
             <li><b>2.6 Vérifier la table</b> : le bloc <b>✓ Vérifier la table de vérité</b> relit les chronogrammes et compare, mot par mot, les niveaux de A, B et S à la table théorique du circuit (badge <b>✔ conforme</b>, <b>⚠ incomplet</b> ou <b>✘ à revoir</b>).</li>
+          </ul>
+        </details>
+        <details class="tp-note">
+          <summary>📖 TP4 — tracer une bascule ou le compteur</summary>
+          <ul>
+            <li>Pour JK, sélectionne l’exemple TP4 Partie 3, vérifie <b>J=K=1</b>, règle l’horloge sur <b>10 Hz</b>, puis envoie des fronts ou démarre l’horloge.</li>
+            <li>Pour le compteur, charge TP4 Partie 4 : une impulsion manuelle = un nombre compté; clique huit fois pour atteindre l’impulsion 8 (retour à 0). Une neuvième vérifie que le comptage repart à 1.</li>
+            <li>Dans un montage séquentiel, le tableau ci-dessus liste des <b>échantillons temporels</b>, pas des combinaisons indépendantes. La référence RS et la séquence modulo 8 sont dans l’onglet Table Vérité.</li>
           </ul>
         </details>
       </div>
@@ -631,7 +688,7 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
   <div class="modal-card">
     <div class="modal-head"><h3 style="font-size:16px;font-weight:800">📚 TPs Système Logique — FSM Monastir</h3><button class="btn" onclick="closeExamples()">✕ Fermer</button></div>
     <div style="padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px" id="tpGrid"></div>
-    <div style="padding:0 16px 16px"><div class="kv"><h4>Rendu TP ?</h4><p style="font-size:12px;color:var(--muted)">Charge un TP → renomme A,B en a,b → “Générer” → Export CSV ou screenshot. La table intelligente prouve les étapes.<br><b style="color:#7dd3fc">TP3</b> : charge « Figure 1 » → onglet <b>📟</b> → <b>Burst</b> (ou Cycle) → l’analyseur trace A, B, S → convertisseur : <b>1</b> circuit→table, <b>3</b> équation simplifiée, <b>6</b> réalisation NAND. Export : CSV de la table + CSV du chronogramme.</p></div></div>
+    <div style="padding:0 16px 16px"><div class="kv"><h4>Préparer le rendu TP</h4><p style="font-size:12px;color:var(--muted)">Pour un circuit combinatoire : charge un exemple → “Générer” → export CSV ou captures.<br><b style="color:#7dd3fc">TP3</b> : charge « Figure 1 » → onglet <b>📟</b> → <b>Burst</b> (ou Cycle) → l’analyseur trace A, B, S.<br><b style="color:#c4b5fd">TP4</b> : charge les quatre exemples « Partie 1–4 ». Teste RS dans l’ordre set → mémorisation → reset; teste D à 0 puis 1; pour JK et le compteur utilise <b>⏭ Front unique</b> ou <b>10 Hz</b>. Le tableau de référence inclut la remise à zéro à l’impulsion 8.</p><details class="tp-note"><summary>Checklist de rendu TP4 (selon la consigne)</summary><ul><li>Première page : nom, prénom et groupe; travail individuel.</li><li>Un seul fichier, avec tables et captures dans l’ordre.</li><li>Captures 1–4 : RS (schéma, set, mémorisation, reset) + table RS; 5–6 : bascule D; 7–8 : JK avec analyseur et formes d’onde; 9–10 : compteur modulo 8 et afficheur; ajouter la séquence d’impulsions 0–8.</li></ul></details></div></div>
   </div>
 </div>
 
@@ -646,6 +703,7 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
       <div class="kv"><h4>5) Instruments TP3 — où ils sont</h4><p style="font-size:12px;color:var(--muted)">Comme dans Multisim (<b>Simulate ▸ Instruments</b>) : menu <b>🎛️ Simulate ▾</b> en haut → <b>Word Generator</b>, <b>Logic Analyzer</b>, <b>Logic Converter</b> (l’instrument choisi est mis en évidence dans l’onglet 📟).</p></div>
       <div class="kv"><h4>6) Instruments TP3 (onglet 📟 Analyseur)</h4><p style="font-size:12px;color:var(--muted)"><b>Générateur de mots</b> : édite la fenêtre de mots (0000→0003), puis <b>Step</b> (1 mot), <b>Burst</b> (toute la séquence) ou <b>Cycle</b> (en boucle) — Sortie 0 → B, Sortie 1 → A comme au TP.<br><b>Analyseur logique</b> : Clocks/div = 1, Internal Clock = 10 Hz, Clock Source = Internal → chronogrammes de A, B et S (1 division = 1 mot).<br><b>Convertisseur logique</b> : les 6 boutons Conversions (circuit → table, table → équation, équation simplifiée, équation → table, équation → circuit, réalisation NAND).</p></div>
       <div class="kv"><h4>7) Table intelligente</h4><p style="font-size:12px;color:var(--muted)">Active <b>Mode intelligent</b> à droite → la table affiche automatiquement <b>entrées | intermédiaires (b̅, a·b, etc.) | sortie</b>. Désactive pour n’avoir que entrées+sortie.</p></div>
+      <div class="kv"><h4>8) TP4 — bascules</h4><p style="font-size:12px;color:var(--muted)">Dans <b>📚 TPs FSM</b>, charge les exemples RS (deux NOR bouclés), D (deux NOR + NOT), JK (J=K=1) ou compteur asynchrone modulo 8. Clique <b>⏭ Front unique</b> pour envoyer une impulsion sans attendre, ou règle l’horloge sur <b>10 Hz</b> et démarre-la. Les circuits séquentiels ne sont pas des tables combinatoires : utilise la référence TP4 et l’onglet <b>📟 Analyseur</b>.</p></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">100% gratuit</span><span class="chip">Aucune install</span><span class="chip">Hors-ligne</span><span class="chip">Fait pour FSM</span></div>
     </div>
   </div>
@@ -763,6 +821,8 @@ let clockOn = false;
 let clockInterval = null;
 let intelligentMode = true;
 let renameTargetId = null;
+let activeTpId = null;
+let tp4PulseCount = 0;
 
 const DEF = {
   INPUT:{label:'Interrupteur', ins:0, outs:1, w:96, h:60},
@@ -781,6 +841,7 @@ const DEF = {
   HALFADDER:{label:'½ ADD', ins:2, outs:2, w:104, h:72},
   FULLADDER:{label:'ADD', ins:3, outs:2, w:104, h:78},
   DFF:{label:'D-FF', ins:2, outs:2, w:104, h:72},
+  JKFF:{label:'JK-FF', ins:3, outs:2, w:110, h:78},
   RS:{label:'RS', ins:2, outs:2, w:104, h:72},
   REG4:{label:'REG 4b', ins:5, outs:4, w:114, h:88},
   ALU1:{label:'UAL 1b', ins:4, outs:2, w:114, h:82},
@@ -808,7 +869,7 @@ function autoNameFor(type){
 function createComponent(type,x,y){
   const d = DEF[type];
   const id = uid();
-  const c = {id,type,x,y,w:d.w,h:d.h,name:autoNameFor(type),inputs:Array(d.ins).fill(0),outputs:Array(d.outs).fill(0),state:0,q:0,qn:1};
+  const c = {id,type,x,y,w:d.w,h:d.h,name:autoNameFor(type),inputs:Array(d.ins).fill(0),outputs:Array(d.outs).fill(0),state:0,q:0,qn:1,prevClock:0};
   components.push(c);
   selectedId=id;
   simulate(); render();
@@ -836,9 +897,11 @@ function render(){
     const exprStr = compExprs.join(' / ') || '';
 
     if(comp.type==='INPUT'){
-      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)" title="Cliquer pour renommer"> ${comp.name} ✎</div>
-             <div class="switch-btn ${comp.state?'on':''}" onclick="toggleInput('${comp.id}',event)"><i></i></div>
-             <div class="comp-value">${comp.state?'1 • ON':'0 • OFF'}</div>`;
+      const fixed=isConstInput(comp);
+      const value=fixed ? (comp.name==='1'?1:0) : (comp.state?1:0);
+      inner=`<div class="comp-label" onclick="${fixed?'':'openRename(\''+comp.id+'\',event)'}" title="${fixed?'Constante logique verrouillée':'Cliquer pour renommer'}">${comp.name}${fixed?'':' ✎'}</div>
+             ${fixed?`<div style="font-size:16px;color:${value?'#4ade80':'#94a3b8'};font-weight:800">${value?'VCC':'GND'}</div>`:`<div class="switch-btn ${value?'on':''}" onclick="toggleInput('${comp.id}',event)"><i></i></div>`}
+             <div class="comp-value">${value} • ${fixed?'FIXE':(value?'ON':'OFF')}</div>`;
     } else if(comp.type==='CLOCK'){
       inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)">${comp.name} ✎</div><div style="font-size:16px">${clockOn?'🔵':'⚪'}</div><div class="comp-value">${comp.outputs[0]?'1':'0'} • ${clockOn?'RUN':'STOP'}</div>`;
     } else if(comp.type==='LED'){
@@ -872,12 +935,13 @@ function render(){
         if(comp.type==='XNOR') svg=`<svg width="44" height="26" viewBox="0 0 44 26"><path d="M3 3 Q14 13 3 23" fill="none" stroke="${colors[comp.type]}" stroke-width="1.6"/><path d="M7 3 Q17 13 7 23 L13 23 Q23 13 13 3 Z" fill="#0f172a" stroke="${colors[comp.type]}" stroke-width="1.6"/><circle cx="27" cy="13" r="3.5" fill="#0f172a" stroke="${colors[comp.type]}" stroke-width="1.6"/></svg>`;
         sym=`<div class="comp-symbol">${svg}</div><div class="comp-sub">${comp.type}</div>`;
       } else {
-        const labels={MUX2:'MUX 2:1',DEMUX:'DEMUX',HALFADDER:'½ ADD',FULLADDER:'ADD 1b',DFF:'D-FF',RS:'RS',REG4:'REG 4b',ALU1:'UAL'};
+        const labels={MUX2:'MUX 2:1',DEMUX:'DEMUX',HALFADDER:'½ ADD',FULLADDER:'ADD 1b',DFF:'D-FF',JKFF:'JK-FF',RS:'RS',REG4:'REG 4b',ALU1:'UAL'};
         sym=`<div class="comp-symbol" style="font-size:13px">${labels[comp.type]||comp.type}</div><div class="comp-sub">${labels[comp.type]||comp.type}</div>`;
         if(comp.type==='MUX2') sym+='<div style="font-size:9px;color:var(--muted)">A B SEL→Y</div>';
         if(comp.type==='HALFADDER') sym+='<div style="font-size:9px;color:var(--muted)">A B→S C</div>';
         if(comp.type==='FULLADDER') sym+='<div style="font-size:9px;color:var(--muted)">A B Cin→S Cout</div>';
-        if(comp.type==='DFF') sym+='<div style="font-size:9px;color:var(--muted)">D CLK→Q Q̅</div>';
+        if(comp.type==='DFF') sym+='<div style="font-size:9px;color:var(--muted)">D CLK→Q Q̅ (↑)</div>';
+        if(comp.type==='JKFF') sym+='<div style="font-size:9px;color:var(--muted)">J K CLK→Q Q̅ (↑)</div>';
       }
       const outColor=comp.outputs[0]?'#4ade80':'#64748b';
       inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)" title="Renommer">${comp.name} ✎</div>
@@ -938,6 +1002,12 @@ function isConstInput(c){ return c && c.type==='INPUT' && (c.name==='0' || c.nam
 function getWireValue(w){ const from=components.find(c=>c.id===w.from.id); return from?from.outputs[w.from.port]:0; }
 
 /* SIMULATION */
+function clockRisingEdge(c, clockPort){
+  const clk=c.inputs[clockPort]?1:0;
+  const previous=c.prevClock?1:0;
+  c.prevClock=clk;
+  return previous===0 && clk===1;
+}
 function evaluateComponent(c){
   const a=c.inputs[0]||0,b=c.inputs[1]||0,d=c.inputs[2]||0;
   switch(c.type){
@@ -952,21 +1022,58 @@ function evaluateComponent(c){
     case 'DEMUX':{ const sel=c.inputs[1]||0, v=c.inputs[0]||0; c.outputs[0]=sel?0:v; c.outputs[1]=sel?v:0; break; }
     case 'HALFADDER':{ c.outputs[0]=a ^ b; c.outputs[1]=a & b; break; }
     case 'FULLADDER':{ const sum=a ^ b ^ d, cout=(a & b)|(b & d)|(a & d); c.outputs[0]=sum; c.outputs[1]=cout; break; }
-    case 'DFF':{ if(c.inputs[1]===1){c.q=c.inputs[0]||0; c.qn=c.q?0:1;} c.outputs[0]=c.q; c.outputs[1]=c.qn; break; }
-    case 'RS':{ const S=c.inputs[0],R=c.inputs[1]; if(S===1&&R===0){c.q=1;c.qn=0;} else if(S===0&&R===1){c.q=0;c.qn=1;} else if(S===0&&R===1){} else if(S===1&&R===1){c.q=0;c.qn=0;} c.outputs[0]=c.q; c.outputs[1]=c.qn; break; }
-    case 'REG4':{ if(c.inputs[4]===1){ for(let i=0;i<4;i++) c.outputs[i]=c.inputs[i]||0; } break; }
+    case 'DFF':{
+      if(clockRisingEdge(c,1)) c.q=a?1:0;
+      c.qn=c.q?0:1; c.outputs[0]=c.q; c.outputs[1]=c.qn; break;
+    }
+    case 'JKFF':{
+      const j=a?1:0, k=b?1:0;
+      if(clockRisingEdge(c,2)){
+        if(j===0 && k===1) c.q=0;
+        else if(j===1 && k===0) c.q=1;
+        else if(j===1 && k===1) c.q=c.q?0:1;
+      }
+      c.qn=c.q?0:1; c.outputs[0]=c.q; c.outputs[1]=c.qn; break;
+    }
+    case 'RS':{
+      const S=a,R=b;
+      if(S===1 && R===0){c.q=1;c.qn=0;}
+      else if(S===0 && R===1){c.q=0;c.qn=1;}
+      else if(S===1 && R===1){c.q=0;c.qn=0;}
+      c.outputs[0]=c.q; c.outputs[1]=c.qn; break;
+    }
+    case 'REG4':{
+      if(clockRisingEdge(c,4)){ for(let i=0;i<4;i++) c.outputs[i]=c.inputs[i]?1:0; }
+      break;
+    }
     case 'ALU1':{ const op=(c.inputs[2]||0)|((c.inputs[3]||0)<<1); let res=0,cout=0; if(op===0) res=a & b; else if(op===1) res=a | b; else if(op===2){res=a ^ b; cout=a & b;} else res=a ^ b; c.outputs[0]=res; c.outputs[1]=cout; break; }
-    case 'INPUT': case 'CLOCK': c.outputs[0]=c.state?1:0; break;
+    case 'INPUT': c.outputs[0]=isConstInput(c)?(c.name==='1'?1:0):(c.state?1:0); break;
+    case 'CLOCK': c.outputs[0]=c.state?1:0; break;
     case 'LED': case 'DISPLAY7': break;
   }
 }
 function simulate(){
-  components.forEach(c=>{ if(c.type==='INPUT'||c.type==='CLOCK') c.outputs[0]=c.state?1:0; });
+  // Recalcule les sources avant la propagation; les constantes 0/1 ne sont pas modifiables.
+  components.forEach(c=>{
+    if(c.type==='INPUT') c.outputs[0]=isConstInput(c)?(c.name==='1'?1:0):(c.state?1:0);
+    else if(c.type==='CLOCK') c.outputs[0]=c.state?1:0;
+  });
+  // Propagation asynchrone (mise à jour en place) : les boucles NOR croisées d’une bascule
+  // RS peuvent ainsi converger vers l’état mémorisé au lieu d’alterner artificiellement.
   for(let iter=0;iter<20;iter++){
-    let driven=new Map();
-    wires.forEach(w=>{ const from=components.find(c=>c.id===w.from.id); if(!from) return; driven.set(w.to.id+':'+w.to.port, from.outputs[w.from.port]||0); });
-    components.forEach(c=>{ for(let i=0;i<c.inputs.length;i++){ const key=c.id+':'+i; if(driven.has(key)) c.inputs[i]=driven.get(key); else if(wires.some(w=>w.to.id===c.id && w.to.port===i)) c.inputs[i]=0; }});
-    let changed=false; components.forEach(c=>{ const before=[...c.outputs]; evaluateComponent(c); if(before.some((v,i)=>v!==c.outputs[i])) changed=true; }); if(!changed) break;
+    let changed=false;
+    components.forEach(c=>{
+      if(c.type==='INPUT' || c.type==='CLOCK') return;
+      for(let i=0;i<c.inputs.length;i++){
+        const wire=wires.find(w=>w.to.id===c.id && w.to.port===i);
+        const from=wire && components.find(x=>x.id===wire.from.id);
+        c.inputs[i]=from ? (from.outputs[wire.from.port]?1:0) : 0;
+      }
+      const before=[...c.outputs];
+      evaluateComponent(c);
+      if(before.some((v,i)=>v!==c.outputs[i])) changed=true;
+    });
+    if(!changed) break;
   }
   tp3Refresh();
 }
@@ -1025,8 +1132,9 @@ function buildExprMap(){
       case 'DEMUX': outs=[`${a}·¬${b}`, `${a}·${b}`]; break;
       case 'HALFADDER': outs=[`${a}⊕${b}`, `${a}·${b}`]; break;
       case 'FULLADDER': outs=[`${a}⊕${b}⊕${d}`, `(${a}·${b})+(${b}·${d})+(${a}·${d})`]; break;
-      case 'DFF': outs=[`D=${a}`, `¬Q`]; break;
-      case 'RS': outs=[`Q`, `¬Q`]; break;
+      case 'DFF': outs=['Q mémorisé','Q̅']; break;
+      case 'JKFF': outs=['Q mémorisé (JK)','Q̅']; break;
+      case 'RS': outs=['Q mémorisé','Q̅']; break;
       case 'REG4': outs=[a,b,inExpr(c.id,2), inExpr(c.id,3)]; break;
       case 'ALU1': outs=[`UAL(${a},${b})`, `Cout`]; break;
       case 'LED': outs=[]; break;
@@ -1085,7 +1193,7 @@ function onPortClick(compId,portIdx,isOutput){
     wiringFrom=null; document.getElementById('modeLabel').textContent='Placement'; simulate(); render();
   }
 }
-function toggleInput(id,e){ e.stopPropagation(); const c=components.find(x=>x.id===id); if(!c) return; c.state=c.state?0:1; simulate(); render(); recordAnalyzerSample(null); drawChrono(); }
+function toggleInput(id,e){ if(e) e.stopPropagation(); const c=components.find(x=>x.id===id); if(!c || isConstInput(c)) return; c.state=c.state?0:1; simulate(); render(); recordAnalyzerSample(null); drawChrono(); }
 function startDrag(e,compId){
   if(e.target.classList.contains('port')||e.target.closest('.switch-btn')||e.target.classList.contains('comp-label')) return;
   const comp=components.find(c=>c.id===compId); if(!comp) return; selectedId=compId; render(); updateProps();
@@ -1098,12 +1206,12 @@ function startDrag(e,compId){
 function deleteComponent(id){ components=components.filter(c=>c.id!==id); wires=wires.filter(w=> w.from.id!==id && w.to.id!==id); if(selectedId===id) selectedId=null; simulate(); render(); updateProps(); }
 function deleteSelected(){ if(selectedId) deleteComponent(selectedId); }
 function duplicateSelected(){ if(!selectedId) return; const src=components.find(c=>c.id===selectedId); if(!src) return; const copy=JSON.parse(JSON.stringify(src)); copy.id=uid(); copy.x+=24; copy.y+=24; copy.name=src.name+'_copy'; components.push(copy); selectedId=copy.id; simulate(); render(); }
-function renameSelected(v){ if(!selectedId) return; const c=components.find(x=>x.id===selectedId); if(c){ c.name=v.trim()||c.name; render(); updateProps(); }}
+function renameSelected(v){ if(!selectedId) return; const c=components.find(x=>x.id===selectedId); if(c&&!isConstInput(c)){ c.name=v.trim()||c.name; render(); updateProps(); }}
 function openRename(id, e){ if(e) e.stopPropagation(); renameTargetId=id; const c=components.find(x=>x.id===id); if(!c) return; document.getElementById('renameInput').value=c.name; document.getElementById('renameModal').classList.add('open'); setTimeout(()=>document.getElementById('renameInput').select(),50); }
 function closeRename(){ document.getElementById('renameModal').classList.remove('open'); renameTargetId=null; }
-function confirmRename(){ const v=document.getElementById('renameInput').value.trim(); if(!v) return; const c=components.find(x=>x.id===renameTargetId); if(c){ c.name=v; render(); updateProps(); } closeRename(); if(intelligentMode) generateTruthTable(); tp3Refresh(); }
+function confirmRename(){ const v=document.getElementById('renameInput').value.trim(); if(!v) return; const c=components.find(x=>x.id===renameTargetId); if(c&&!isConstInput(c)){ c.name=v; render(); updateProps(); } closeRename(); if(intelligentMode) generateTruthTable(); tp3Refresh(); }
 document.getElementById('renameInput').addEventListener('keydown', e=>{ if(e.key==='Enter') confirmRename(); if(e.key==='Escape') closeRename(); });
-function newCircuit(){ if(components.length && !confirm('Effacer tout le circuit ?')) return; components=[]; wires=[]; nextId=1; selectedId=null; wiringFrom=null; anSamples=[]; anHidden=new Set(); wgStop(); wgCursor=0; simulate(); render(); document.getElementById('truthContainer').innerHTML='<div class="empty"><i>▦</i>Nouveau circuit prêt. Pose des portes ! <br><small>Clique un nom sur la grille pour le renommer (a,b,c...).</small></div>'; document.getElementById('boolExpr').style.display='none'; }
+function newCircuit(){ if(components.length && !confirm('Effacer tout le circuit ?')) return; stopClock(); components=[]; wires=[]; nextId=1; selectedId=null; wiringFrom=null; activeTpId=null; tp4PulseCount=0; anSamples=[]; anT0=0; anHidden=new Set(); wgStop(); wgCursor=0; simulate(); render(); drawAnalyzer(); document.getElementById('truthContainer').innerHTML='<div class="empty"><i>▦</i>Nouveau circuit prêt. Pose des portes ! <br><small>Clique un nom sur la grille pour le renommer (a,b,c...).</small></div>'; document.getElementById('boolExpr').style.display='none'; }
 function clearWires(){ wires=[]; wiringFrom=null; simulate(); render(); }
 function autoLayout(){ const inputs=components.filter(c=>c.type==='INPUT'||c.type==='CLOCK'); const outputs=components.filter(c=>c.type==='LED'||c.type==='DISPLAY7'); const mids=components.filter(c=>!inputs.includes(c)&&!outputs.includes(c)); let y=40; inputs.forEach(c=>{c.x=30;c.y=y;y+=90}); y=40; mids.forEach(c=>{c.x=260;c.y=y;y+=90}); y=40; outputs.forEach(c=>{c.x=500;c.y=y;y+=90}); render(); }
 let panX=0, panY=0, zoom=1, isPanning=false, panStartX=0, panStartY=0, panOrigX=0, panOrigY=0;
@@ -1157,11 +1265,78 @@ function fitView(){
   panY=(ch - bh*zoom)/2 - minY*zoom;
   applyView();
 }
-function toggleClock(){ clockOn=!clockOn; if(clockOn){ var hzEl=document.getElementById('clkHz'); var hz=Math.min(100, Math.max(1, parseInt(hzEl&&hzEl.value)||1)); clockInterval=setInterval(()=>{ components.filter(c=>c.type==='CLOCK').forEach(c=>{c.state=c.state?0:1;}); simulate(); render(); recordAnalyzerSample(null); drawChrono(); },500/hz);} else clearInterval(clockInterval); render(); }
+function stopClock(){
+  if(clockInterval!==null) clearInterval(clockInterval);
+  clockInterval=null; clockOn=false;
+}
+function toggleClock(){
+  if(clockOn){ stopClock(); render(); return; }
+  if(!components.some(c=>c.type==='CLOCK')){ alert('Ajoute une horloge au circuit avant de démarrer la simulation.'); return; }
+  const hzEl=document.getElementById('clkHz');
+  const hz=Math.min(100,Math.max(1,parseInt(hzEl&&hzEl.value)||1));
+  clockOn=true;
+  clockInterval=setInterval(()=>{
+    components.filter(c=>c.type==='CLOCK').forEach(c=>{c.state=c.state?0:1;});
+    simulate(); render(); recordAnalyzerSample(null); drawChrono();
+  },500/hz);
+  render();
+}
+function tp4CounterSnapshot(){
+  const read=name=>{ const led=components.find(c=>c.type==='LED'&&c.name===name); return led&&led.inputs[0]?1:0; };
+  const q0=read('Q0'),q1=read('Q1'),q2=read('Q2');
+  return {q0,q1,q2,value:(q0<<2)|(q1<<1)|q2};
+}
+function pulseClockOnce(){
+  const clocks=components.filter(c=>c.type==='CLOCK');
+  if(!clocks.length){ alert('Ajoute une horloge au circuit avant d’envoyer un front.'); return false; }
+  if(clockOn) stopClock();
+  if(wg.running) wgStop();
+  const hzEl=document.getElementById('clkHz');
+  const hz=Math.min(100,Math.max(1,parseInt(hzEl&&hzEl.value)||1));
+  const startTime=anSamples.length?Math.max(0,Number(anSamples[anSamples.length-1].t)||0):0;
+  const halfPeriodMs=500/hz;
+  clocks.forEach(c=>c.state=0); simulate();
+  clocks.forEach(c=>c.state=1); simulate(); recordAnalyzerSample(null,startTime+halfPeriodMs);
+  clocks.forEach(c=>c.state=0); simulate(); recordAnalyzerSample(null,startTime+2*halfPeriodMs);
+  if(activeTpId==='tp4_counter'){
+    tp4PulseCount++;
+    const s=tp4CounterSnapshot();
+    const status='Impulsion '+tp4PulseCount+' • Q2Q1Q0 = '+s.q2+s.q1+s.q0+' • valeur décimale '+s.value;
+    const el=document.getElementById('anStatus'); if(el) el.textContent=status;
+  } else {
+    const ff=components.find(c=>c.type==='JKFF'||c.type==='DFF');
+    const el=document.getElementById('anStatus');
+    if(el) el.textContent=ff?('✔ Front montant appliqué • '+ff.name+' : Q='+ff.q+' / Q̅='+ff.qn):'✔ Un front montant puis le retour bas ont été appliqués.';
+  }
+  render(); drawChrono();
+  return activeTpId==='tp4_counter'?tp4CounterSnapshot():true;
+}
 function toggleIntelligent(){ intelligentMode=!intelligentMode; document.getElementById('intelligentToggle').classList.toggle('on', intelligentMode); generateTruthTable(); }
+function hasFeedbackLoop(){
+  const edges=new Map(components.map(c=>[c.id,[]]));
+  wires.forEach(w=>{ if(edges.has(w.from.id) && edges.has(w.to.id)) edges.get(w.from.id).push(w.to.id); });
+  const visiting=new Set(), visited=new Set();
+  function visit(id){
+    if(visiting.has(id)) return true;
+    if(visited.has(id)) return false;
+    visiting.add(id);
+    for(const next of edges.get(id)||[]) if(visit(next)) return true;
+    visiting.delete(id); visited.add(id); return false;
+  }
+  return components.some(c=>visit(c.id));
+}
+function isSequentialCircuit(){
+  return components.some(c=>['DFF','JKFF','RS','REG4'].includes(c.type)) || hasFeedbackLoop();
+}
 
 /* ============ TRUTH TABLE INTELLIGENT ============ */
 function generateTruthTable(){
+  if(isSequentialCircuit()){
+    document.getElementById('truthContainer').innerHTML='<div class="empty" style="color:#fbbf24"><i>⏱️</i>Circuit séquentiel détecté : la sortie dépend de l’état mémorisé et/ou des fronts d’horloge. La table combinatoire ne s’applique pas directement.<br><small>Utilise <b>⏭ Front unique</b> ou l’horloge, puis consulte la référence TP4 ci-dessous et l’analyseur logique.</small></div>';
+    document.getElementById('boolExpr').style.display='none';
+    document.getElementById('kmapCard').style.display='none';
+    return;
+  }
   const inputs=components.filter(c=>c.type==='INPUT' && !isConstInput(c));
   if(inputs.length===0 && !components.some(c=>c.type==='LED')){ document.getElementById('truthContainer').innerHTML='<div class="empty" style="color:#fca5a5">⚠️ Ajoute au moins 1 Interrupteur (Entrée). Clique <b>Interrupteur</b> à gauche puis sur la grille.</div>'; return; }
   if(inputs.length>6){ document.getElementById('truthContainer').innerHTML='<div class="empty" style="color:#fca5a5">⚠️ Trop d’entrées (max 6). Retire des interrupteurs.</div>'; return; }
@@ -1176,7 +1351,7 @@ function generateTruthTable(){
       const c=components.find(x=>x.id===id);
       if(c && c.type!=='INPUT' && c.type!=='CLOCK') acts.push(c);
     });
-    components.forEach(c=>{ if(c.type==='INPUT'||c.type==='CLOCK') c.outputs[0]=c.state?1:0; });
+    components.forEach(c=>{ if(c.type==='INPUT') c.outputs[0]=isConstInput(c)?(c.name==='1'?1:0):(c.state?1:0); else if(c.type==='CLOCK') c.outputs[0]=c.state?1:0; });
     for(let it=0; it<20; it++){
       const driven=new Map();
       wires.forEach(w=>{ const f=components.find(c=>c.id===w.from.id); if(f) driven.set(w.to.id+':'+w.to.port, f.outputs[w.from.port]||0); });
@@ -1213,7 +1388,7 @@ function generateTruthTable(){
 
   if(intelligentMode){
     // intermediates: all gates/modules that have at least one output and are in order
-    const intermediateTypes=['AND','OR','NOT','NAND','NOR','XOR','XNOR','MUX2','DEMUX','HALFADDER','FULLADDER','DFF','RS','REG4','ALU1'];
+    const intermediateTypes=['AND','OR','NOT','NAND','NOR','XOR','XNOR','MUX2','DEMUX','HALFADDER','FULLADDER','DFF','JKFF','RS','REG4','ALU1'];
     order.forEach(id=>{
       const comp=components.find(x=>x.id===id);
       if(!comp) return;
@@ -1354,8 +1529,9 @@ function loadSaved(){
   if(!raw){ alert('Aucune sauvegarde locale trouvée.'); return; }
   try{
     const data=JSON.parse(raw);
-    components=data.components||[]; wires=data.wires||[]; nextId=data.nextId||1;
-    simulate(); render(); generateTruthTable();
+    stopClock(); wgStop();
+    components=data.components||[]; wires=data.wires||[]; nextId=data.nextId||1; activeTpId=null; tp4PulseCount=0; anSamples=[]; anT0=0; anHidden=new Set(); wgCursor=0;
+    simulate(); render(); generateTruthTable(); drawAnalyzer();
     alert('📂 Circuit chargé !');
   }catch(e){ alert('Erreur chargement'); }
 }
@@ -2133,13 +2309,14 @@ function loadCircuitEquation(){
       if(!gates.length) throw 'Aucun circuit sur la grille. Pose des portes d’abord !';
       src={id:gates[gates.length-1].id, port:0};
     }
-    const inputs=components.filter(c=>c.type==='INPUT'||c.type==='CLOCK');
+    const inputs=components.filter(c=>(c.type==='INPUT'&&!isConstInput(c))||c.type==='CLOCK');
     const used=new Set(); const nameOf=new Map(); const alpha='abcdefghijklmnopqrstuvwxyz';
     inputs.forEach(c=>{ let nn=(c.name||'').toLowerCase().trim(); if(/^[a-z]$/.test(nn) && !used.has(nn)){ used.add(nn); nameOf.set(c.id,nn); } });
     inputs.forEach(c=>{ if(!nameOf.has(c.id)){ for(const ch of alpha){ if(!used.has(ch)){ used.add(ch); nameOf.set(c.id,ch); break; } } } });
     function back(cid, port, guard){
       if(guard>80) throw 'boucle détectée (circuit séquentiel ?)';
       const c=components.find(x=>x.id===cid); if(!c) return {type:'const',v:0};
+      if(isConstInput(c)) return {type:'const',v:c.name==='1'?1:0};
       if(c.type==='INPUT'||c.type==='CLOCK') return {type:'var', v:nameOf.get(c.id)||'x'};
       const drv=i=>{ const w=wires.find(x=> x.to.id===cid && x.to.port===i); return w? back(w.from.id, w.from.port, guard+1) : {type:'const',v:0}; };
       switch(c.type){
@@ -2269,6 +2446,7 @@ function buildFromEquation(silent=false){
   const nl=lastConvert.nl, root=lastConvert.root, vars=lastConvert.vars||[];
   if(!nl || !root){ alert("Convertis d'abord l'équation (⚡ Circuit direct, NAND ou NOR)."); return; }
   if(!silent) closeConvert();
+  stopClock(); wgStop(); activeTpId=null; tp4PulseCount=0; anSamples=[]; anT0=0; anHidden=new Set();
   components=[]; wires=[]; nextId=1; selectedId=null; wiringFrom=null;
   const inputMap=new Map(); const constMap=new Map();
   let y=50;
@@ -2300,7 +2478,7 @@ function buildFromEquation(silent=false){
   const ledX=(gateXs.length? Math.max(...gateXs) : 250)+200;
   const led=createComponent('LED', ledX, 140); led.name='F';
   wires.push({from:{id:rootRef.id, port:rootRef.port}, to:{id:led.id, port:0}});
-  simulate(); render(); fitView(); generateTruthTable();
+  simulate(); render(); fitView(); generateTruthTable(); drawAnalyzer();
   if(!silent){ switchTab('truth'); alert("✅ Circuit construit : "+nl.gates.length+" porte(s) — forme MINIMALE avec partage des sous-expressions. La table prouve l'équivalence."); }
 }
 
@@ -2373,11 +2551,12 @@ function updateProps(){
   document.getElementById('propsTitle').textContent=c.name;
   document.getElementById('propsType').textContent=c.type;
   document.getElementById('propsName').value=c.name;
+  document.getElementById('propsName').disabled=isConstInput(c);
   const exprs=buildExprMap().get(c.id)||[];
   document.getElementById('propsExpr').textContent= exprs.join(' | ') || (c.type==='INPUT'||c.type==='LED'? c.name : '—');
   let val=''; if(c.type==='INPUT'||c.type==='CLOCK') val=c.state; else if(c.type==='LED') val=c.inputs[0]||0; else val=c.outputs.join(' '); document.getElementById('propsValue').textContent=val;
 }
-function updateStats(){ document.getElementById('statIn').textContent=components.filter(c=>c.type==='INPUT'||c.type==='CLOCK').length; document.getElementById('statOut').textContent=components.filter(c=>c.type==='LED'||c.type==='DISPLAY7').length; document.getElementById('statGates').textContent=components.filter(c=>['AND','OR','NOT','NAND','NOR','XOR','XNOR','MUX2','DEMUX','HALFADDER','FULLADDER','DFF','RS','REG4','ALU1'].includes(c.type)).length; document.getElementById('statDepth').textContent=wires.length; }
+function updateStats(){ document.getElementById('statIn').textContent=components.filter(c=>(c.type==='INPUT'&&!isConstInput(c))||c.type==='CLOCK').length; document.getElementById('statOut').textContent=components.filter(c=>c.type==='LED'||c.type==='DISPLAY7').length; document.getElementById('statGates').textContent=components.filter(c=>['AND','OR','NOT','NAND','NOR','XOR','XNOR','MUX2','DEMUX','HALFADDER','FULLADDER','DFF','JKFF','RS','REG4','ALU1'].includes(c.type)).length; document.getElementById('statDepth').textContent=wires.length; }
 
 /* CHRONO */
 /* Point d'entrée unique pour rafraîchir les instruments TP3 (appelé après chaque changement de grille).
@@ -2664,7 +2843,7 @@ function wgStop(){
 
 /* ---------- Analyseur logique ---------- */
 function analyzerSignals(){
-  const ins=components.filter(c=>c.type==='INPUT'||c.type==='CLOCK').sort((a,b)=> a.y-b.y || a.x-b.x);
+  const ins=components.filter(c=>(c.type==='INPUT'&&!isConstInput(c))||c.type==='CLOCK').sort((a,b)=> a.y-b.y || a.x-b.x);
   const outs=components.filter(c=>c.type==='LED').sort((a,b)=> a.y-b.y || a.x-b.x);
   return [...ins, ...outs].slice(0,8);
 }
@@ -2680,12 +2859,20 @@ function analyzerToggleSignal(name){
   if(anHidden.has(name)) anHidden.delete(name); else anHidden.add(name);
   drawAnalyzer();
 }
-function recordAnalyzerSample(combo){
+function recordAnalyzerSample(combo, elapsedMs){
   if(!anRecording) return;
   const sigs=analyzerSignals();
   if(!sigs.length) return;
-  if(!anSamples.length) anT0 = (typeof performance!=='undefined'&&performance.now)? performance.now() : Date.now();
-  const t = ((typeof performance!=='undefined'&&performance.now)? performance.now() : Date.now()) - anT0;
+  const now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+  const lastT=anSamples.length?Math.max(0,Number(anSamples[anSamples.length-1].t)||0):0;
+  let t;
+  if(Number.isFinite(elapsedMs)){
+    t=Math.max(0,elapsedMs,lastT);
+    anT0=now-t;
+  } else {
+    if(!anSamples.length) anT0=now;
+    t=Math.max(lastT,now-anT0);
+  }
   anSamples.push({ combo: (combo===undefined?null:combo), vals: sigs.map(analyzerSignalValue), t });
   if(anSamples.length>256) anSamples.shift();
 }
@@ -2699,6 +2886,10 @@ function analyzerSignalsMasked(){
   return analyzerSignals().filter(s=>!anHidden.has(s.name));
 }
 function analyzerInstantTrace(){
+  if(isSequentialCircuit()){
+    alert('Circuit séquentiel détecté : ne balaie pas les entrées comme une table combinatoire. Utilise ⏭ Front unique ou lance l’horloge.');
+    return;
+  }
   const ins=wgInputs();
   if(!ins.length){ alert('Pose des interrupteurs d’abord !'); return; }
   if(ins.length>16){ alert('⚠️ Max 16 entrées pour la trace.'); return; }
@@ -2717,6 +2908,9 @@ function analyzerInstantTrace(){
     ins.forEach((c,i)=> c.state=orig[i]);
     simulate();
   } finally { tp3Quiet--; }
+  const now=(typeof performance!=='undefined'&&performance.now)?performance.now():Date.now();
+  const lastT=anSamples.length?Math.max(0,Number(anSamples[anSamples.length-1].t)||0):0;
+  anT0=now-lastT;
   render(); tp3Refresh();
   const st=document.getElementById('anStatus');
   if(st) st.textContent='✔ Trace instantané : '+max+' mots (Up Counter) • '+allSigs.length+' voie(s) : '+allSigs.map(x=>x.name).join(', ');
@@ -2775,7 +2969,8 @@ function drawAnalyzer(){
   ctx.beginPath(); ctx.moveTo(labelW, topPad+rows*rowH); ctx.lineTo(W-4, topPad+rows*rowH); ctx.stroke();
   if(!anSamples.length){
     ctx.fillStyle='#334155'; ctx.font='11px Inter, sans-serif';
-    ctx.fillText('Aucun échantillon — clique ⚡ Trace instantané ou ▶ Burst / 🔁 Cycle', labelW+10, topPad+16);
+    const prompt=isSequentialCircuit()?'Aucun échantillon — clique ⏭ Front unique ou démarre l’horloge':'Aucun échantillon — clique ⚡ Trace instantané ou ▶ Burst / 🔁 Cycle';
+    ctx.fillText(prompt, labelW+10, topPad+16);
     syncReadout(); return;
   }
   const N=anSamples.length;
@@ -2847,6 +3042,29 @@ function anVerifyTable(updateBadgeOnly){
   const msg=document.getElementById('anVerifyMsg');
   const badge=document.getElementById('anVerifyBadge');
   if(!el||!msg) return;
+  if(isSequentialCircuit()){
+    const sigs=analyzerSignals();
+    if(!anSamples.length || !sigs.length){
+      el.innerHTML='';
+      msg.innerHTML='Circuit séquentiel : clique <b>⏭ Front unique</b> ou démarre l’horloge pour enregistrer les états.';
+      if(badge){ badge.textContent='—'; badge.className='an-badge'; }
+      return;
+    }
+    const samples=anSamples.slice(-32);
+    let trace='<div style="overflow-x:auto"><table><thead><tr><th>#</th><th>t (ms)</th>';
+    sigs.forEach(s=>trace+='<th>'+lcEsc(s.name)+'</th>');
+    trace+='</tr></thead><tbody>';
+    samples.forEach((sample,i)=>{
+      trace+='<tr><td>'+(anSamples.length-samples.length+i+1)+'</td><td>'+Math.round(sample.t||0)+'</td>';
+      sigs.forEach((_,j)=>{ const v=sample.vals[j]?1:0; trace+='<td class="'+(v?'v1':'v0')+'">'+v+'</td>'; });
+      trace+='</tr>';
+    });
+    trace+='</tbody></table></div>';
+    el.innerHTML=trace;
+    msg.innerHTML='Lecture séquentielle : <b>'+anSamples.length+' échantillon(s)</b>. Chaque ligne est un instant de la trace, pas une combinaison d’une table combinatoire.';
+    if(badge){ badge.textContent='✔ trace'; badge.className='an-badge ok'; }
+    return;
+  }
   const {rows, ins, outs}=anReadoutRows();
   if(!rows.length || !ins.length){
     el.innerHTML='';
@@ -2929,6 +3147,7 @@ function lcCircuitOutputs(){ return components.filter(c=>c.type==='LED').sort((a
 /* Balayage exhaustif du circuit (états restaurés à la fin) — sans rendu intermédiaire */
 function lcProbe(){
   const inputs=lcCircuitInputs(), outs=lcCircuitOutputs();
+  if(isSequentialCircuit()) return {inputs,outs,n:inputs.length,rows:null,sequential:true};
   if(!inputs.length || !outs.length) return null;
   const n=inputs.length;
   if(n>6) return {inputs, outs, n, rows:null, tooBig:true};
@@ -2983,6 +3202,15 @@ function lcRefresh(force){
   const sig=lcSignature();
   if(!force && sig===lcCacheSig) return;
   lcCacheSig=sig;
+  if(isSequentialCircuit()){
+    lcCacheProbe=null;
+    const tbl=document.getElementById('lcTable');
+    if(tbl) tbl.innerHTML='<span style="font-size:10px;color:var(--muted)">Circuit séquentiel : la conversion combinatoire est désactivée pour préserver son état. Utilise l’analyseur logique.</span>';
+    const lbl=document.getElementById('lcTableLbl');
+    if(lbl) lbl.textContent='Table indisponible — circuit séquentiel';
+    const legend=document.getElementById('lcLegend'); if(legend) legend.innerHTML='';
+    return;
+  }
   lcCacheProbe=lcProbe();
   const probe=lcCacheProbe;
   const tbl=document.getElementById('lcTable');
@@ -3007,6 +3235,7 @@ function lcSignature(){
 /* 1) Circuit logique → table de vérité */
 function lcFromCircuitToTable(){
   const probe=lcProbe();
+  if(probe && probe.sequential){ lcMsg('⚠️ Circuit séquentiel : utilise les fronts d’horloge et l’analyseur, pas une conversion combinatoire.', true); return; }
   if(!probe){ lcMsg('❌ Pose au moins un interrupteur et une LED sur la grille.', true); alert('Pose au moins 1 interrupteur (entrée) et 1 LED (sortie).'); return; }
   if(probe.tooBig){ lcMsg('❌ Max 6 entrées pour la table.', true); return; }
   lcCacheProbe=probe; lcCacheSig=lcSignature();
@@ -3021,6 +3250,7 @@ function lcFromCircuitToTable(){
 /* 2 & 3) Table de vérité → expression (somme de mintermes, ou simplifiée) */
 function lcTableToExpr(simplified){
   const probe=lcProbe();
+  if(probe && probe.sequential){ lcMsg('⚠️ Circuit séquentiel : balaie ses états avec l’horloge et l’analyseur logique.', true); return; }
   if(!probe || probe.tooBig || !probe.rows){
     lcMsg('❌ Il faut un circuit avec ≤ 6 entrées pour déduire l’équation.', true);
     alert('Pose des interrupteurs + une LED (≤ 6 entrées), ou saisis directement une équation.');
@@ -3170,7 +3400,86 @@ const TPS=[
     wires.push({from:{id:a.id,port:0},to:{id:mux.id,port:0}}); wires.push({from:{id:b.id,port:0},to:{id:mux.id,port:1}}); wires.push({from:{id:sel.id,port:0},to:{id:mux.id,port:2}}); wires.push({from:{id:mux.id,port:0},to:{id:led.id,port:0}});
     simulate(); render();
   }},
-  {id:'tp4', tag:'TP4 • Additions', title:'Additionneur complet', desc:'a+b+Cin → S + Cout', diff:'Avancé', build:()=>{
+  {id:'tp4_rs', tag:'TP4 • Partie 1', title:'Bascule RS à deux portes NOR', desc:'Montage croisé réel : S=1,R=0 (set), puis S=R=0 (mémorisation), puis S=0,R=1 (reset).', diff:'TP4', build:()=>{
+    components=[]; wires=[]; nextId=1; selectedId=null;
+    const s=createComponent('INPUT',35,90); s.name='S';
+    const r=createComponent('INPUT',35,310); r.name='R';
+    const norQbar=createComponent('NOR',300,105); norQbar.name='NOR_Qbar';
+    const norQ=createComponent('NOR',300,300); norQ.name='NOR_Q';
+    const qbar=createComponent('LED',555,105); qbar.name='Q̅';
+    const q=createComponent('LED',555,300); q.name='Q';
+    wires.push({from:{id:s.id,port:0},to:{id:norQbar.id,port:0}});
+    wires.push({from:{id:norQ.id,port:0},to:{id:norQbar.id,port:1}});
+    wires.push({from:{id:r.id,port:0},to:{id:norQ.id,port:0}});
+    wires.push({from:{id:norQbar.id,port:0},to:{id:norQ.id,port:1}});
+    wires.push({from:{id:norQbar.id,port:0},to:{id:qbar.id,port:0}});
+    wires.push({from:{id:norQ.id,port:0},to:{id:q.id,port:0}});
+    simulate(); render(); fitView();
+  }},
+  {id:'tp4_d', tag:'TP4 • Partie 2', title:'Verrou D : deux NOR + inverseur', desc:'D alimente S, NOT(D) alimente R. Bascule D sans horloge, comme le schéma du compte rendu.', diff:'TP4', build:()=>{
+    components=[]; wires=[]; nextId=1; selectedId=null;
+    const d=createComponent('INPUT',35,175); d.name='D';
+    const notD=createComponent('NOT',185,280); notD.name='NOT_D';
+    const norQbar=createComponent('NOR',365,120); norQbar.name='NOR_Qbar';
+    const norQ=createComponent('NOR',365,305); norQ.name='NOR_Q';
+    const qbar=createComponent('LED',620,120); qbar.name='Q̅';
+    const q=createComponent('LED',620,305); q.name='Q';
+    wires.push({from:{id:d.id,port:0},to:{id:norQbar.id,port:0}});
+    wires.push({from:{id:norQ.id,port:0},to:{id:norQbar.id,port:1}});
+    wires.push({from:{id:d.id,port:0},to:{id:notD.id,port:0}});
+    wires.push({from:{id:notD.id,port:0},to:{id:norQ.id,port:0}});
+    wires.push({from:{id:norQbar.id,port:0},to:{id:norQ.id,port:1}});
+    wires.push({from:{id:norQbar.id,port:0},to:{id:qbar.id,port:0}});
+    wires.push({from:{id:norQ.id,port:0},to:{id:q.id,port:0}});
+    simulate(); render(); fitView();
+  }},
+  {id:'tp4_jk', tag:'TP4 • Partie 3', title:'Bascule JK avec analyseur', desc:'Bascule JK front montant, J=K=1, horloge à 10 Hz, sorties Q et Q̅. Utilise Front unique pour vérifier chaque inversion.', diff:'TP4', build:()=>{
+    components=[]; wires=[]; nextId=1; selectedId=null;
+    const j=createComponent('INPUT',35,65); j.name='J'; j.state=1;
+    const k=createComponent('INPUT',35,180); k.name='K'; k.state=1;
+    const clk=createComponent('CLOCK',35,300); clk.name='CLK';
+    const jk=createComponent('JKFF',300,150); jk.name='JK1';
+    const q=createComponent('LED',560,140); q.name='Q';
+    const qbar=createComponent('LED',560,235); qbar.name='Q̅';
+    wires.push({from:{id:j.id,port:0},to:{id:jk.id,port:0}});
+    wires.push({from:{id:k.id,port:0},to:{id:jk.id,port:1}});
+    wires.push({from:{id:clk.id,port:0},to:{id:jk.id,port:2}});
+    wires.push({from:{id:jk.id,port:0},to:{id:q.id,port:0}});
+    wires.push({from:{id:jk.id,port:1},to:{id:qbar.id,port:0}});
+    const hz=document.getElementById('clkHz'); if(hz) hz.value='10';
+    simulate(); render(); fitView();
+  }},
+  {id:'tp4_counter', tag:'TP4 • Partie 4', title:'Compteur asynchrone modulo 8', desc:'Trois JK (J=K=1), horloge 10 Hz, chaîne ripple via Q̅ et afficheur hexadécimal. Impulsion 8 = retour à 0.', diff:'TP4', build:()=>{
+    components=[]; wires=[]; nextId=1; selectedId=null;
+    const clk=createComponent('CLOCK',35,175); clk.name='CLK';
+    const one=createComponent('INPUT',35,55); one.name='1'; one.state=1;
+    const ffQ2=createComponent('JKFF',245,70); ffQ2.name='JK_Q2';
+    const ffQ1=createComponent('JKFF',455,185); ffQ1.name='JK_Q1';
+    const ffQ0=createComponent('JKFF',665,300); ffQ0.name='JK_Q0';
+    const ledQ2=createComponent('LED',860,65); ledQ2.name='Q2';
+    const ledQ1=createComponent('LED',860,165); ledQ1.name='Q1';
+    const ledQ0=createComponent('LED',860,265); ledQ0.name='Q0';
+    const hex=createComponent('DISPLAY7',1070,160); hex.name='DCD_HEX';
+    [ffQ2,ffQ1,ffQ0].forEach(ff=>{
+      wires.push({from:{id:one.id,port:0},to:{id:ff.id,port:0}});
+      wires.push({from:{id:one.id,port:0},to:{id:ff.id,port:1}});
+    });
+    wires.push({from:{id:clk.id,port:0},to:{id:ffQ2.id,port:2}});
+    wires.push({from:{id:ffQ2.id,port:1},to:{id:ffQ1.id,port:2}});
+    wires.push({from:{id:ffQ1.id,port:1},to:{id:ffQ0.id,port:2}});
+    wires.push({from:{id:ffQ2.id,port:0},to:{id:ledQ2.id,port:0}});
+    wires.push({from:{id:ffQ1.id,port:0},to:{id:ledQ1.id,port:0}});
+    wires.push({from:{id:ffQ0.id,port:0},to:{id:ledQ0.id,port:0}});
+    // Au DCD, Q2 est le bit 0 (poids faible), puis Q1, puis Q0.
+    wires.push({from:{id:ffQ2.id,port:0},to:{id:hex.id,port:0}});
+    wires.push({from:{id:ffQ1.id,port:0},to:{id:hex.id,port:1}});
+    wires.push({from:{id:ffQ0.id,port:0},to:{id:hex.id,port:2}});
+    // Q̅ est haut à l’état initial : synchronise les références pour éviter un faux front au démarrage.
+    ffQ1.prevClock=1; ffQ0.prevClock=1;
+    const hz=document.getElementById('clkHz'); if(hz) hz.value='10';
+    simulate(); render(); fitView();
+  }},
+  {id:'tp4', tag:'Archi • Arithmétique', title:'Additionneur complet (1 bit)', desc:'a+b+Cin → S + Cout', diff:'Avancé', build:()=>{
     components=[]; wires=[]; nextId=1;
     const a=createComponent('INPUT',30,50); a.name='a';
     const b=createComponent('INPUT',30,150); b.name='b';
@@ -3252,7 +3561,7 @@ const TPS=[
 
 function openExamples(){ const grid=document.getElementById('tpGrid'); grid.innerHTML=TPS.map(tp=>`<div class="ex-card" onclick="loadTP('${tp.id}')"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="tag">${tp.tag}</span><span style="font-size:10px;color:var(--muted)">${tp.diff}</span></div><h5>${tp.title}</h5><p>${tp.desc}</p><div style="margin-top:8px"><span class="btn btn-sm" style="display:inline-flex">⚡ Charger</span></div></div>`).join(''); document.getElementById('examplesModal').classList.add('open'); }
 function closeExamples(){ document.getElementById('examplesModal').classList.remove('open'); }
-function loadTP(id){ const tp=TPS.find(t=>t.id===id); if(tp){ anSamples=[]; wgStop(); anHidden=new Set(); tp.build(); closeExamples(); try{ wgSyncToCircuit(); }catch(e){} generateTruthTable(); drawAnalyzer(); } }
+function loadTP(id){ const tp=TPS.find(t=>t.id===id); if(tp){ stopClock(); anSamples=[]; anT0=0; tp4PulseCount=0; wgStop(); anHidden=new Set(); tp.build(); activeTpId=id; closeExamples(); try{ wgSyncToCircuit(); }catch(e){} generateTruthTable(); drawAnalyzer(); switchTab('truth'); } }
 /* ---------- Simulate ▸ Instruments (localisation de l'instrument, comme au TP) ---------- */
 function toggleSimMenu(e){
   if(e) e.stopPropagation();
@@ -3280,9 +3589,9 @@ function closeHelp(){ document.getElementById('helpModal').classList.remove('ope
 window.addEventListener('load', ()=>{
   const saved=localStorage.getItem('logiclab_fsm_autosave');
   if(saved){
-    try{ const d=JSON.parse(saved); if(d.components && d.components.length){ components=d.components; wires=d.wires; nextId=d.nextId; simulate(); render(); generateTruthTable(); drawChrono(); return; } }catch(e){}
+    try{ const d=JSON.parse(saved); if(d.components && d.components.length){ components=d.components; wires=d.wires||[]; nextId=d.nextId||1; activeTpId=null; tp4PulseCount=0; simulate(); render(); generateTruthTable(); drawChrono(); return; } }catch(e){}
   }
-  TPS[0].build(); generateTruthTable(); drawChrono();
+  activeTpId=TPS[0].id; TPS[0].build(); generateTruthTable(); drawChrono();
   try{ wgInitInstrument(); }catch(e){}
 });
 document.addEventListener('keydown', e=>{ if(e.key==='Delete'||e.key==='Backspace'){ if(selectedId) deleteSelected(); } if(e.key==='Escape'){ closeSimMenu(); wiringFrom=null; selectedTool=null; document.querySelectorAll('.tool').forEach(t=>t.classList.remove('active')); document.getElementById('modeLabel').textContent='Placement'; closeRename(); render(); }});
