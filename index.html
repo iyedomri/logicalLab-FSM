@@ -269,8 +269,18 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
 
 <div class="app">
   <aside class="sidebar-left">
-    <div class="side-head"><h3>Palette des composants</h3><span class="badge">Glisser → Grille</span></div>
+    <div class="side-head"><h3>Palette des composants</h3><span class="badge">Cliquer → placer / charger</span></div>
     <div class="side-scroll">
+      <div class="cat">
+        <h4><i></i> TP4 — Circuits prêts à charger</h4>
+        <p style="font-size:10px;color:var(--muted);line-height:1.4;margin:-3px 0 8px">Clique un modèle pour charger directement le circuit TP4 sur la grille.</p>
+        <div class="grid2">
+          <div class="tool tp4-template" data-tp-id="tp4_rs" title="Charger la bascule RS à deux NOR" onclick="loadTP('tp4_rs')"><div class="tool-icon">🔒</div><span>Bascule RS</span><small>2 NOR • Partie 1</small></div>
+          <div class="tool tp4-template" data-tp-id="tp4_d" title="Charger le verrou D à deux NOR et un inverseur" onclick="loadTP('tp4_d')"><div class="tool-icon">🧠</div><span>Bascule D</span><small>2 NOR + NOT • Partie 2</small></div>
+          <div class="tool tp4-template" data-tp-id="tp4_jk" title="Charger la bascule JK avec horloge à 10 Hz" onclick="loadTP('tp4_jk')"><div class="tool-icon">🔁</div><span>Bascule JK</span><small>10 Hz • Partie 3</small></div>
+          <div class="tool tp4-template" data-tp-id="tp4_counter" title="Charger le compteur asynchrone modulo 8" onclick="loadTP('tp4_counter')"><div class="tool-icon">🔢</div><span>Compteur modulo 8</span><small>3 JK • Partie 4</small></div>
+        </div>
+      </div>
       <div class="cat">
         <h4><i></i> Entrées / Sorties</h4>
         <div class="grid2">
@@ -3561,7 +3571,17 @@ const TPS=[
 
 function openExamples(){ const grid=document.getElementById('tpGrid'); grid.innerHTML=TPS.map(tp=>`<div class="ex-card" onclick="loadTP('${tp.id}')"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="tag">${tp.tag}</span><span style="font-size:10px;color:var(--muted)">${tp.diff}</span></div><h5>${tp.title}</h5><p>${tp.desc}</p><div style="margin-top:8px"><span class="btn btn-sm" style="display:inline-flex">⚡ Charger</span></div></div>`).join(''); document.getElementById('examplesModal').classList.add('open'); }
 function closeExamples(){ document.getElementById('examplesModal').classList.remove('open'); }
-function loadTP(id){ const tp=TPS.find(t=>t.id===id); if(tp){ stopClock(); anSamples=[]; anT0=0; tp4PulseCount=0; wgStop(); anHidden=new Set(); tp.build(); activeTpId=id; closeExamples(); try{ wgSyncToCircuit(); }catch(e){} generateTruthTable(); drawAnalyzer(); switchTab('truth'); } }
+function loadTP(id){
+  const tp=TPS.find(t=>t.id===id);
+  if(!tp) return;
+  stopClock(); selectedTool=null; wiringFrom=null; selectedId=null;
+  document.querySelectorAll('.tool').forEach(t=>t.classList.remove('active'));
+  const mode=document.getElementById('modeLabel'); if(mode) mode.textContent='Placement';
+  anSamples=[]; anT0=0; tp4PulseCount=0; wgStop(); anHidden=new Set();
+  tp.build(); activeTpId=id; closeExamples();
+  try{ wgSyncToCircuit(); }catch(e){}
+  generateTruthTable(); drawAnalyzer(); switchTab('truth');
+}
 /* ---------- Simulate ▸ Instruments (localisation de l'instrument, comme au TP) ---------- */
 function toggleSimMenu(e){
   if(e) e.stopPropagation();

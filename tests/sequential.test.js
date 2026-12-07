@@ -101,6 +101,8 @@ const testHooks = `
     get pulseCount(){ return tp4PulseCount; },
     get clockOn(){ return clockOn; },
     get clockInterval(){ return clockInterval; },
+    get selectedTool(){ return selectedTool; },
+    selectTool,
     loadTP,
     toggleClock,
     pulseClockOnce,
@@ -138,7 +140,10 @@ const displayValue = () => {
 };
 
 // RS latch: real cross-coupled NOR gates, set → hold → reset.
+app.selectTool('AND');
 app.loadTP('tp4_rs');
+assert.equal(app.selectedTool, null, 'loading a TP must clear any stale component-placement tool');
+assert.equal(elements.get('modeLabel').textContent, 'Placement');
 assert.equal(app.components.filter(c => c.type === 'NOR').length, 2);
 assert.ok(app.hasFeedbackLoop(), 'RS latch should be recognized as feedback');
 input('S', 1);
@@ -267,6 +272,10 @@ assert.equal(app.samples.at(-1).t, 325, 'live samples should continue after an i
 
 // The ALU1 palette entry must map to a working, four-input/two-output component.
 assert.match(html, /class="tool" data-type="ALU1" onclick="selectTool\('ALU1'\)"/);
+assert.deepEqual([...html.matchAll(/class="tool tp4-template" data-tp-id="([^"]+)"/g)].map(match => match[1]), ['tp4_rs', 'tp4_d', 'tp4_jk', 'tp4_counter']);
+for (const tpId of ['tp4_rs', 'tp4_d', 'tp4_jk', 'tp4_counter']) {
+  assert.match(html, new RegExp(`data-tp-id="${tpId}"[^>]*onclick="loadTP\\('${tpId}'\\)"`));
+}
 app.loadTP('tp6');
 const alu = app.components.find(component => component.type === 'ALU1');
 assert.ok(alu, 'TP6 should instantiate the ALU1 tile component');
