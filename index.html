@@ -796,6 +796,7 @@ const DEF = {
   REG4:{label:'REG 4b', ins:5, outs:4, w:114, h:88},
   ALU1:{label:'UAL 1b', ins:4, outs:2, w:114, h:82},
 };
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function uid(){return 'c'+(nextId++)}
 function autoNameFor(type){
   if(type==='INPUT'){
@@ -847,23 +848,23 @@ function render(){
     const exprStr = compExprs.join(' / ') || '';
 
     if(comp.type==='INPUT'){
-      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)" title="Cliquer pour renommer"> ${comp.name} ✎</div>
+      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)" title="Cliquer pour renommer"> ${esc(comp.name)} ✎</div>
              <div class="switch-btn ${comp.state?'on':''}" onclick="toggleInput('${comp.id}',event)"><i></i></div>
              <div class="comp-value">${comp.state?'1 • ON':'0 • OFF'}</div>`;
     } else if(comp.type==='CLOCK'){
-      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)">${comp.name} ✎</div><div style="font-size:16px">${clockOn?'🔵':'⚪'}</div><div class="comp-value">${comp.outputs[0]?'1':'0'} • ${clockOn?'RUN':'STOP'}</div>`;
+      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)">${esc(comp.name)} ✎</div><div style="font-size:16px">${clockOn?'🔵':'⚪'}</div><div class="comp-value">${comp.outputs[0]?'1':'0'} • ${clockOn?'RUN':'STOP'}</div>`;
     } else if(comp.type==='LED'){
       const on=comp.inputs[0]===1;
       const drvExpr = getDriverExpr(comp.id,0);
-      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)">${comp.name} ✎</div><div class="led ${on?'on':''}"></div>
+      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)">${esc(comp.name)} ✎</div><div class="led ${on?'on':''}"></div>
              <div class="comp-value" style="color:${on?'#4ade80':'var(--muted)'}">${on?'1 • ON':'0 • OFF'}</div>
-             ${drvExpr?`<div class="comp-sub" style="color:var(--accent)">${drvExpr}</div>`:''}`;
+             ${drvExpr?`<div class="comp-sub" style="color:var(--accent)">${esc(drvExpr)}</div>`:''}`;
     } else if(comp.type==='DISPLAY7'){
       const val=(comp.inputs[0]|0)+(comp.inputs[1]<<1)+(comp.inputs[2]<<2)+(comp.inputs[3]<<3);
       const hex=val.toString(16).toUpperCase();
       const map={0:0x3F,1:0x06,2:0x5B,3:0x4F,4:0x66,5:0x6D,6:0x7D,7:0x07,8:0x7F,9:0x6F,10:0x77,11:0x7C,12:0x39,13:0x5E,14:0x79,15:0x71};
       const segs=map[val]||0; const s=b=> (segs>>b &1)?'seg on':'seg';
-      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)">${comp.name} ✎ • ${hex}</div>
+      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)">${esc(comp.name)} ✎ • ${hex}</div>
              <div class="seven-seg"><div></div><div class="${s(0)}"></div><div></div>
              <div class="${s(5)}"></div><div style="background:#0b1220;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono';font-size:10px;color:${val>9?'#f59e0b':'#334155'}">${hex}</div><div class="${s(1)}"></div>
              <div></div><div class="${s(6)}"></div><div></div>
@@ -891,10 +892,10 @@ function render(){
         if(comp.type==='DFF') sym+='<div style="font-size:9px;color:var(--muted)">D CLK→Q Q̅</div>';
       }
       const outColor=comp.outputs[0]?'#4ade80':'#64748b';
-      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)" title="Renommer">${comp.name} ✎</div>
+      inner=`<div class="comp-label" onclick="openRename('${comp.id}',event)" title="Renommer">${esc(comp.name)} ✎</div>
              ${sym}
              <div class="comp-value" style="color:${outColor};font-weight:700">${comp.outputs.map(v=>v?'1':'0').join(' ')}</div>
-             ${exprStr?`<div class="comp-sub" style="color:#c4b5fd;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${exprStr}">${exprStr}</div>`:''}`;
+             ${exprStr?`<div class="comp-sub" style="color:#c4b5fd;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(exprStr)}">${esc(exprStr)}</div>`:''}`;
     }
     el.innerHTML=inner;
     const def=DEF[comp.type];
@@ -983,7 +984,7 @@ function simulate(){
   for(let iter=0;iter<20;iter++){
     let driven=new Map();
     wires.forEach(w=>{ const from=components.find(c=>c.id===w.from.id); if(!from) return; driven.set(w.to.id+':'+w.to.port, from.outputs[w.from.port]||0); });
-    components.forEach(c=>{ for(let i=0;i<c.inputs.length;i++){ const key=c.id+':'+i; if(driven.has(key)) c.inputs[i]=driven.get(key); else if(wires.some(w=>w.to.id===c.id && w.to.port===i)) c.inputs[i]=0; }});
+    components.forEach(c=>{ for(let i=0;i<c.inputs.length;i++){ const key=c.id+':'+i; c.inputs[i]=driven.has(key)?driven.get(key):0; }});
     let changed=false; components.forEach(c=>{ const before=[...c.outputs]; evaluateComponent(c); if(before.some((v,i)=>v!==c.outputs[i])) changed=true; }); if(!changed) break;
   }
   tp3Refresh();
@@ -1085,7 +1086,7 @@ function getTopologicalOrder(){
 }
 
 /* INTERACTION */
-function selectTool(type){ selectedTool=type; document.querySelectorAll('.tool').forEach(t=>t.classList.toggle('active', t.dataset.type===type)); document.getElementById('modeLabel').textContent='Placement: '+type; wiringFrom=null; }
+function selectTool(type){ selectedTool=type; document.querySelectorAll('.tool').forEach(t=>t.classList.toggle('active', t.dataset.type===type)); document.getElementById('modeLabel').textContent='Placement'+(type?': '+type:''); wiringFrom=null; }
 function onCanvasClick(e){
   if(!selectedTool){ if(e.target.id==='canvas' || e.target.id==='canvasViewport' || e.target.id==='wiresSvg'){ selectedId=null; wiringFrom=null; render(); updateProps(); } return; }
   const rect=e.currentTarget.getBoundingClientRect(); 
@@ -1097,13 +1098,13 @@ function onPortClick(compId,portIdx,isOutput){
   if(isOutput){ if(wiringFrom && wiringFrom.compId===compId && wiringFrom.port===portIdx) wiringFrom=null; else wiringFrom={compId,port:portIdx}; document.getElementById('modeLabel').textContent=wiringFrom?'Câblage: clique une entrée':'Placement'; render(); }
   else {
     if(!wiringFrom){ document.getElementById('wireHelp').textContent='⚠️ Clique d’abord une SORTIE (droite)'; setTimeout(()=>document.getElementById('wireHelp').textContent='Fil: sortie → entrée',1500); return; }
-    if(wiringFrom.compId===compId) return;
+    /* auto-réaction autorisée (ex: Q̅ → D d'une bascule) : pas de garde contre wiringFrom.compId===compId */
     wires=wires.filter(w=> !(w.to.id===compId && w.to.port===portIdx));
     wires.push({from:{id:wiringFrom.compId,port:wiringFrom.port}, to:{id:compId,port:portIdx}});
     wiringFrom=null; document.getElementById('modeLabel').textContent='Placement'; simulate(); render();
   }
 }
-function toggleInput(id,e){ e.stopPropagation(); const c=components.find(x=>x.id===id); if(!c) return; c.state=c.state?0:1; simulate(); render(); recordAnalyzerSample(null); drawChrono(); }
+function toggleInput(id,e){ if(e) e.stopPropagation(); const c=components.find(x=>x.id===id); if(!c) return; if(isConstInput(c)) return; /* les entrées constantes (0/1) ne se cliquent pas */ c.state=c.state?0:1; simulate(); render(); recordAnalyzerSample(null); drawChrono(); }
 function startDrag(e,compId){
   if(e.target.classList.contains('port')||e.target.closest('.switch-btn')||e.target.classList.contains('comp-label')) return;
   const comp=components.find(c=>c.id===compId); if(!comp) return; selectedId=compId; render(); updateProps();
@@ -1113,7 +1114,7 @@ function startDrag(e,compId){
   function onUp(){ window.removeEventListener('mousemove',onMove); window.removeEventListener('mouseup',onUp); simulate(); }
   window.addEventListener('mousemove',onMove); window.addEventListener('mouseup',onUp);
 }
-function deleteComponent(id){ components=components.filter(c=>c.id!==id); wires=wires.filter(w=> w.from.id!==id && w.to.id!==id); if(selectedId===id) selectedId=null; simulate(); render(); updateProps(); }
+function deleteComponent(id){ components=components.filter(c=>c.id!==id); wires=wires.filter(w=> w.from.id!==id && w.to.id!==id); if(selectedId===id) selectedId=null; if(wiringFrom && wiringFrom.compId===id) wiringFrom=null; simulate(); render(); updateProps(); }
 function deleteSelected(){ if(selectedId) deleteComponent(selectedId); }
 function duplicateSelected(){ if(!selectedId) return; const src=components.find(c=>c.id===selectedId); if(!src) return; const copy=JSON.parse(JSON.stringify(src)); copy.id=uid(); copy.x+=24; copy.y+=24; copy.name=src.name+'_copy'; components.push(copy); selectedId=copy.id; simulate(); render(); }
 function renameSelected(v){ if(!selectedId) return; const c=components.find(x=>x.id===selectedId); if(c){ c.name=v.trim()||c.name; render(); updateProps(); }}
@@ -1194,7 +1195,7 @@ function updateCounterReadout(){
 }
 function presetCounter(){
   const sel=document.getElementById('cntPreset');
-  const v=parseInt((sel&&sel.value)||'0',16)||0;
+  const v=Math.min(15, parseInt((sel&&sel.value)||'0',16)||0);
   const ffs=counterFFList();
   const regs=components.filter(c=>c.type==='REG4');
   const msg=(txt)=>{ const el=document.getElementById('wireHelp'); if(el){ el.textContent=txt; setTimeout(()=>{el.textContent='Fil: sortie → entrée';},3000); } };
@@ -1211,11 +1212,9 @@ function generateTruthTable(){
   const inputs=components.filter(c=>c.type==='INPUT' && !isConstInput(c));
   if(inputs.length===0 && !components.some(c=>c.type==='LED')){ document.getElementById('truthContainer').innerHTML='<div class="empty" style="color:#fca5a5">⚠️ Ajoute au moins 1 Interrupteur (Entrée). Clique <b>Interrupteur</b> à gauche puis sur la grille.</div>'; return; }
   if(inputs.length>6){ document.getElementById('truthContainer').innerHTML='<div class="empty" style="color:#fca5a5">⚠️ Trop d’entrées (max 6). Retire des interrupteurs.</div>'; return; }
-  if(inputs.length>6){ document.getElementById('truthContainer').innerHTML='<div class="empty" style="color:#fca5a5">⚠️ Trop d’entrées (max 6). Retire des interrupteurs.</div>'; return; }
   const exprMap=buildExprMap();
   const order=getTopologicalOrder();
   /* Multi-sorties : on évalue les portes dans l'ordre topologique (et non plus « la dernière porte posée ») */
-  let moduleRefs=[];
   function evalFor(table){
     const acts=[];
     order.forEach(id=>{
@@ -1322,7 +1321,7 @@ function generateTruthTable(){
   const origStates=inputs.map(c=>c.state);
   let html='<div style="overflow-x:auto"><table class="truth-table"><thead><tr>';
   columns.forEach(col=>{
-    html+=`<th class="${col.class}">${col.header}<small>${col.sub}</small></th>`;
+    html+=`<th class="${col.class}">${esc(col.header)}<small>${esc(col.sub)}</small></th>`;
   });
   html+='</tr></thead><tbody>';
   let minterms=[];
@@ -1350,11 +1349,9 @@ function generateTruthTable(){
   inputs.forEach((c,i)=> c.state=origStates[i]); simulate(); render();
   // SOP
   // we need inputs sorted for SOP
-  const sortedNames=sortedInputs.map(c=>c.name);
   // build minterms based on final output(s): take first LED output minterms properly
   // Recompute minterms correctly for first output
   let realMinterms=(outCols.length ? rowVals.map((snap,r)=> (snap.get(outCols[0])||0)?r:-1).filter(r=>r>=0) : []);
-  sortedInputs.forEach((c,i)=> c.state=origStates[i]); simulate(); render();
   if(realMinterms.length>0 && n<=4){
     const expr=buildSOP(sortedInputs, realMinterms, n);
     document.getElementById('exprText').textContent= expr + (columns.filter(c=>c.type==='output').length? `  →  F = ${columns.filter(c=>c.type==='output')[0].expr}`:'');
@@ -1401,7 +1398,8 @@ function loadSaved(){
   try{
     const data=JSON.parse(raw);
     components=data.components||[]; wires=data.wires||[]; nextId=data.nextId||1;
-    simulate(); render(); generateTruthTable();
+    selectedId=null; wiringFrom=null; anSamples=[]; anHidden=new Set(); wgStop(); wgCursor=0;
+    simulate(); render(); updateProps(); generateTruthTable();
     alert('📂 Circuit chargé !');
   }catch(e){ alert('Erreur chargement'); }
 }
@@ -2303,7 +2301,9 @@ function showSteps(steps, result, target){
 }
 function copyResult(){
   const t=document.getElementById('convertResult').textContent;
-  navigator.clipboard.writeText(t).then(()=> alert('Copié !'));
+  const ok=()=> alert('Copié !');
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(ok).catch(()=>{ try{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); }catch(e2){ alert('Copie impossible — sélectionne le texte.'); } }); }
+  else{ try{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); }catch(e2){ alert('Copie impossible — sélectionne le texte.'); } }
 }
 function verifyWithTable(){
   if(!lastConvert.nl){ alert("Convertis d'abord l'équation"); return; }
@@ -2346,6 +2346,7 @@ function buildFromEquation(silent=false){
   const ledX=(gateXs.length? Math.max(...gateXs) : 250)+200;
   const led=createComponent('LED', ledX, 140); led.name='F';
   wires.push({from:{id:rootRef.id, port:rootRef.port}, to:{id:led.id, port:0}});
+  selectTool('');
   simulate(); render(); fitView(); generateTruthTable();
   if(!silent){ switchTab('truth'); alert("✅ Circuit construit : "+nl.gates.length+" porte(s) — forme MINIMALE avec partage des sous-expressions. La table prouve l'équivalence."); }
 }
@@ -2418,7 +2419,7 @@ function updateProps(){
   empty.style.display='none'; card.style.display='block';
   document.getElementById('propsTitle').textContent=c.name;
   document.getElementById('propsType').textContent=c.type;
-  document.getElementById('propsName').value=c.name;
+  const nmEl=document.getElementById('propsName'); if(nmEl && document.activeElement!==nmEl) nmEl.value=c.name;
   const exprs=buildExprMap().get(c.id)||[];
   document.getElementById('propsExpr').textContent= exprs.join(' | ') || (c.type==='INPUT'||c.type==='LED'? c.name : '—');
   let val=''; if(c.type==='INPUT'||c.type==='CLOCK') val=c.state; else if(c.type==='LED') val=c.inputs[0]||0; else val=c.outputs.join(' '); document.getElementById('propsValue').textContent=val;
@@ -2599,7 +2600,7 @@ function wgRenderInstrument(keepText){
     html+=`<div style="flex-basis:100%"></div>`;
     for(let i=0;i<n;i++){
       const varName=ins[n-1-i]?ins[n-1-i].name:'?';
-      html+=`<div class="wg-bit" title="Sortie ${i} → ${varName}"><b style="color:${ins[n-1-i]?'#a78bfa':'#475569'};background:transparent;border:none">↳</b>S${i}→${varName}</div>`;
+      html+=`<div class="wg-bit" title="Sortie ${i} → ${esc(varName)}"><b style="color:${ins[n-1-i]?'#a78bfa':'#475569'};background:transparent;border:none">↳</b>S${i}→${esc(varName)}</div>`;
     }
     bitRow.innerHTML=html;
   }
@@ -2790,7 +2791,7 @@ function drawAnalyzer(){
   // légende interactive
   const legend=document.getElementById('anLegend');
   if(legend){
-    legend.innerHTML=sigs.map((s,i)=>`<span class="an-chip ${anHidden.has(s.name)?'off':''}" onclick="analyzerToggleSignal('${String(s.name).replace(/'/g,"\\'")}')" title="Cliquer pour masquer/afficher"><i style="background:${AN_COLORS[i%AN_COLORS.length]}"></i>D${i+1} ${s.name}</span>`).join('') || '<span style="font-size:10px;color:var(--muted)">Aucune voie — ajoute des interrupteurs et une LED.</span>';
+    legend.innerHTML=sigs.map((s,i)=>`<span class="an-chip ${anHidden.has(s.name)?'off':''}" onclick="analyzerToggleSignal('${esc(String(s.name).replace(/'/g,"\\'"))}')" title="Cliquer pour masquer/afficher"><i style="background:${AN_COLORS[i%AN_COLORS.length]}"></i>D${i+1} ${esc(s.name)}</span>`).join('') || '<span style="font-size:10px;color:var(--muted)">Aucune voie — ajoute des interrupteurs et une LED.</span>';
   }
   // info échelle
   const infoEl=document.getElementById('anRateInfo');
@@ -3334,7 +3335,7 @@ const TPS=[
 
 function openExamples(){ const grid=document.getElementById('tpGrid'); grid.innerHTML=TPS.map(tp=>`<div class="ex-card" onclick="loadTP('${tp.id}')"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="tag">${tp.tag}</span><span style="font-size:10px;color:var(--muted)">${tp.diff}</span></div><h5>${tp.title}</h5><p>${tp.desc}</p><div style="margin-top:8px"><span class="btn btn-sm" style="display:inline-flex">⚡ Charger</span></div></div>`).join(''); document.getElementById('examplesModal').classList.add('open'); }
 function closeExamples(){ document.getElementById('examplesModal').classList.remove('open'); }
-function loadTP(id){ const tp=TPS.find(t=>t.id===id); if(tp){ anSamples=[]; wgStop(); anHidden=new Set(); tp.build(); closeExamples(); try{ wgSyncToCircuit(); }catch(e){} generateTruthTable(); drawAnalyzer(); } }
+function loadTP(id){ const tp=TPS.find(t=>t.id===id); if(tp){ anSamples=[]; wgStop(); anHidden=new Set(); tp.build(); closeExamples(); selectTool(''); try{ wgSyncToCircuit(); }catch(e){} generateTruthTable(); drawAnalyzer(); } }
 /* ---------- Simulate ▸ Instruments (localisation de l'instrument, comme au TP) ---------- */
 function toggleSimMenu(e){
   if(e) e.stopPropagation();
@@ -3367,7 +3368,7 @@ window.addEventListener('load', ()=>{
   TPS[0].build(); generateTruthTable(); drawChrono();
   try{ wgInitInstrument(); }catch(e){}
 });
-document.addEventListener('keydown', e=>{ if(e.key==='Delete'||e.key==='Backspace'){ if(selectedId) deleteSelected(); } if(e.key==='Escape'){ closeSimMenu(); wiringFrom=null; selectedTool=null; document.querySelectorAll('.tool').forEach(t=>t.classList.remove('active')); document.getElementById('modeLabel').textContent='Placement'; closeRename(); render(); }});
+document.addEventListener('keydown', e=>{ const t=e.target, editable=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable); if((e.key==='Delete'||e.key==='Backspace') && !editable){ if(selectedId) deleteSelected(); } if(e.key==='Escape'){ closeSimMenu(); wiringFrom=null; selectedTool=null; document.querySelectorAll('.tool').forEach(t=>t.classList.remove('active')); document.getElementById('modeLabel').textContent='Placement'; closeRename(); render(); }});
 document.getElementById('canvas').addEventListener('contextmenu', e=> e.preventDefault());
 document.addEventListener('click', e=>{ const w=document.querySelector('.menu-wrap'); if(w && !w.contains(e.target)) closeSimMenu(); });
 </script>
