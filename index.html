@@ -1229,7 +1229,7 @@ function presetCounter(){
   const ffs=counterFFList();
   const regs=components.filter(c=>c.type==='REG4');
   const msg=(txt)=>{ const el=document.getElementById('wireHelp'); if(el){ el.textContent=txt; setTimeout(()=>{el.textContent='Fil: sortie → entrée';},3000); } };
-  if(!ffs.length && !regs.length){ msg("⚠️ Charge l'exemple « Compteur 0→F » ou pose des bascules D"); return; }
+  if(!ffs.length && !regs.length){ msg("⚠️ Charge l'exemple « Compteur 0→F » ou pose des bascules D ou JK"); return; }
   ffs.forEach((f,i)=>{ const bit=i<4 ? ((v>>i)&1) : 0; f.q=bit; f.qn=bit?0:1; f.outputs[0]=bit; f.outputs[1]=bit?0:1; });
   regs.forEach(r=>{ for(let i=0;i<4;i++) r.outputs[i]=(v>>i)&1; });
   syncFFClockEdges();
