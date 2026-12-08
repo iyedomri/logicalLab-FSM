@@ -952,9 +952,16 @@ function evaluateComponent(c){
     case 'DEMUX':{ const sel=c.inputs[1]||0, v=c.inputs[0]||0; c.outputs[0]=sel?0:v; c.outputs[1]=sel?v:0; break; }
     case 'HALFADDER':{ c.outputs[0]=a ^ b; c.outputs[1]=a & b; break; }
     case 'FULLADDER':{ const sum=a ^ b ^ d, cout=(a & b)|(b & d)|(a & d); c.outputs[0]=sum; c.outputs[1]=cout; break; }
-    case 'DFF':{ if(c.inputs[1]===1){c.q=c.inputs[0]||0; c.qn=c.q?0:1;} c.outputs[0]=c.q; c.outputs[1]=c.qn; break; }
-    case 'RS':{ const S=c.inputs[0],R=c.inputs[1]; if(S===1&&R===0){c.q=1;c.qn=0;} else if(S===0&&R===1){c.q=0;c.qn=1;} else if(S===0&&R===1){} else if(S===1&&R===1){c.q=0;c.qn=0;} c.outputs[0]=c.q; c.outputs[1]=c.qn; break; }
-    case 'REG4':{ if(c.inputs[4]===1){ for(let i=0;i<4;i++) c.outputs[i]=c.inputs[i]||0; } break; }
+    case 'DFF':{ /* front montant de CLK (edge-triggered) : D échantillonné une seule fois par front */
+      const cclk=c.inputs[1]||0;
+      if(cclk===1 && (c.clkPrev|0)===0){ c.q=c.inputs[0]||0; c.qn=c.q?0:1; }
+      c.clkPrev=cclk;
+      c.outputs[0]=c.q; c.outputs[1]=c.qn; break; }
+    case 'RS':{ const S=c.inputs[0],R=c.inputs[1]; if(S===1&&R===0){c.q=1;c.qn=0;} else if(S===0&&R===1){c.q=0;c.qn=1;} else if(S===1&&R===1){c.q=0;c.qn=0;} c.outputs[0]=c.q; c.outputs[1]=c.qn; break; }
+    case 'REG4':{ /* registre = 4 bascules D + horloge commune : chargement au front montant */
+      const rclk=c.inputs[4]||0;
+      if(rclk===1 && (c.clkPrev|0)===0){ for(let i=0;i<4;i++) c.outputs[i]=c.inputs[i]||0; }
+      c.clkPrev=rclk; break; }
     case 'ALU1':{ const op=(c.inputs[2]||0)|((c.inputs[3]||0)<<1); let res=0,cout=0; if(op===0) res=a & b; else if(op===1) res=a | b; else if(op===2){res=a ^ b; cout=a & b;} else res=a ^ b; c.outputs[0]=res; c.outputs[1]=cout; break; }
     case 'INPUT': case 'CLOCK': c.outputs[0]=c.state?1:0; break;
     case 'LED': case 'DISPLAY7': break;
