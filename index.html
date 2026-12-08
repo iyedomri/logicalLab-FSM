@@ -314,7 +314,8 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
         <p><strong>💡 Renommer ?</strong> Clique le <b style="color:var(--accent)">nom</b> sur le composant (ex: A) pour le changer en <b>a, b, c, x1...</b> La table se met à jour auto !<br>
         1️⃣ Clique une porte → pose sur grille<br>
         2️⃣ <b>Sortie (droite) → Entrée (gauche)</b> pour câbler<br>
-        3️⃣ Bascule les interrupteurs → LED temps réel</p>
+        3️⃣ Bascule les interrupteurs → LED temps réel<br>
+        🔢 <b>Compteur 0→F</b> : charge l'exemple, ⏯️ Horloge pour compter — ou choisis une valeur (0-F) dans la barre d'outils puis <b>📥 Charger</b> pour la précharger.</p>
       </div>
     </div>
   </aside>
@@ -337,6 +338,16 @@ kbd{background:#111a2b;border:1px solid #26344f;border-bottom-width:2px;border-r
       <button class="btn btn-sm" style="background:#1e293b" onclick="toggleClock()">⏯️ Horloge</button>
       <input id="clkHz" type="number" value="1" min="1" max="100" step="1" title="Fréquence horloge (Hz)" onchange="if(clockOn){toggleClock();toggleClock();}" style="width:50px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px;font-size:11px;font-family:'JetBrains Mono'">
       <span style="font-size:10px;color:var(--muted)">Hz</span>
+      <span style="width:1px;height:20px;background:var(--border)"></span>
+      <span style="font-size:10px;color:var(--muted);font-weight:700">COMPTEUR:</span>
+      <select id="cntPreset" title="Choisis une valeur 0→F à charger dans le compteur (FF0 = bit de poids faible)" style="width:48px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:6px;font-size:11px;font-family:'JetBrains Mono'">
+        <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+        <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option>
+        <option value="8">8</option><option value="9">9</option><option value="A">A</option><option value="B">B</option>
+        <option value="C">C</option><option value="D">D</option><option value="E">E</option><option value="F">F</option>
+      </select>
+      <button class="btn btn-sm" onclick="presetCounter()" title="Charger la valeur choisie dans les bascules du compteur — l'afficheur la montre tout de suite">📥 Charger</button>
+      <span id="cntVal" title="Valeur actuelle du compteur" style="font-family:'JetBrains Mono';font-size:11px;font-weight:700;color:var(--accent);min-width:26px">—</span>
       <span class="badge-success badge" id="wireHelp">Fil: sortie → entrée</span>
     </div>
     <div class="canvas" id="canvas" onclick="onCanvasClick(event)" onmousedown="startPan(event)" onwheel="onWheel(event)" style="cursor:grab">
@@ -1165,6 +1176,34 @@ function fitView(){
   applyView();
 }
 function toggleClock(){ clockOn=!clockOn; if(clockOn){ var hzEl=document.getElementById('clkHz'); var hz=Math.min(100, Math.max(1, parseInt(hzEl&&hzEl.value)||1)); clockInterval=setInterval(()=>{ components.filter(c=>c.type==='CLOCK').forEach(c=>{c.state=c.state?0:1;}); simulate(); render(); recordAnalyzerSample(null); drawChrono(); },500/hz);} else clearInterval(clockInterval); render(); }
+
+/* ============ 🔢 COMPTEUR 0→F : lecture + précharge ============ */
+function counterFFList(){ return components.filter(c=>c.type==='DFF').sort((a,b)=> a.name.localeCompare(b.name, undefined, {numeric:true})); }
+function counterReadout(){
+  const ffs=counterFFList();
+  if(ffs.length){ let v=0; ffs.forEach((f,i)=>{ if(i<4 && f.q) v|=(1<<i); }); return v; }
+  const r=components.find(c=>c.type==='REG4');
+  if(!r) return null;
+  let v=0; for(let i=0;i<4;i++) if(r.outputs[i]) v|=(1<<i);
+  return v;
+}
+function updateCounterReadout(){
+  const el=document.getElementById('cntVal'); if(!el) return;
+  const v=counterReadout();
+  el.textContent = v===null ? '—' : '0x'+v.toString(16).toUpperCase();
+}
+function presetCounter(){
+  const sel=document.getElementById('cntPreset');
+  const v=parseInt((sel&&sel.value)||'0',16)||0;
+  const ffs=counterFFList();
+  const regs=components.filter(c=>c.type==='REG4');
+  const msg=(txt)=>{ const el=document.getElementById('wireHelp'); if(el){ el.textContent=txt; setTimeout(()=>{el.textContent='Fil: sortie → entrée';},3000); } };
+  if(!ffs.length && !regs.length){ msg("⚠️ Charge l'exemple « Compteur 0→F » ou pose des bascules D"); return; }
+  ffs.forEach((f,i)=>{ const bit=i<4 ? ((v>>i)&1) : 0; f.q=bit; f.qn=bit?0:1; });
+  regs.forEach(r=>{ for(let i=0;i<4;i++) r.outputs[i]=(v>>i)&1; });
+  simulate(); render(); recordAnalyzerSample(null); drawChrono();
+  msg('📥 Compteur chargé : 0x'+v.toString(16).toUpperCase()+' ('+v+')');
+}
 function toggleIntelligent(){ intelligentMode=!intelligentMode; document.getElementById('intelligentToggle').classList.toggle('on', intelligentMode); generateTruthTable(); }
 
 /* ============ TRUTH TABLE INTELLIGENT ============ */
@@ -2384,7 +2423,7 @@ function updateProps(){
   document.getElementById('propsExpr').textContent= exprs.join(' | ') || (c.type==='INPUT'||c.type==='LED'? c.name : '—');
   let val=''; if(c.type==='INPUT'||c.type==='CLOCK') val=c.state; else if(c.type==='LED') val=c.inputs[0]||0; else val=c.outputs.join(' '); document.getElementById('propsValue').textContent=val;
 }
-function updateStats(){ document.getElementById('statIn').textContent=components.filter(c=>c.type==='INPUT'||c.type==='CLOCK').length; document.getElementById('statOut').textContent=components.filter(c=>c.type==='LED'||c.type==='DISPLAY7').length; document.getElementById('statGates').textContent=components.filter(c=>['AND','OR','NOT','NAND','NOR','XOR','XNOR','MUX2','DEMUX','HALFADDER','FULLADDER','DFF','RS','REG4','ALU1'].includes(c.type)).length; document.getElementById('statDepth').textContent=wires.length; }
+function updateStats(){ document.getElementById('statIn').textContent=components.filter(c=>c.type==='INPUT'||c.type==='CLOCK').length; document.getElementById('statOut').textContent=components.filter(c=>c.type==='LED'||c.type==='DISPLAY7').length; document.getElementById('statGates').textContent=components.filter(c=>['AND','OR','NOT','NAND','NOR','XOR','XNOR','MUX2','DEMUX','HALFADDER','FULLADDER','DFF','RS','REG4','ALU1'].includes(c.type)).length; document.getElementById('statDepth').textContent=wires.length; updateCounterReadout(); }
 
 /* CHRONO */
 /* Point d'entrée unique pour rafraîchir les instruments TP3 (appelé après chaque changement de grille).
@@ -3197,6 +3236,42 @@ const TPS=[
     const qn=createComponent('LED',400,190); qn.name='Q̅';
     wires.push({from:{id:d.id,port:0},to:{id:dff.id,port:0}}); wires.push({from:{id:clk.id,port:0},to:{id:dff.id,port:1}}); wires.push({from:{id:dff.id,port:0},to:{id:q.id,port:0}}); wires.push({from:{id:dff.id,port:1},to:{id:qn.id,port:0}});
     simulate(); render();
+  }},
+  {id:'tp_counter', tag:'🔢 Compteur', title:'Compteur 0→F', desc:"Le circuit qui compte de 0 à F : 4 bascules D + portes XOR/ET (compteur synchrone), afficheur hexadécimal et LED Q3→Q0. ⏯️ Horloge pour compter en boucle, ou choisis une valeur (0-F) dans la barre d'outils puis 📥 Charger pour la précharger.", diff:'Séquentiel', build:()=>{
+    components=[]; wires=[]; nextId=1;
+    const clk=createComponent('CLOCK',30,260); clk.name='clk';
+    const ff=[]; for(let i=0;i<4;i++){ const f=createComponent('DFF',250,40+i*120); f.name='FF'+i; ff.push(f); }
+    const x1=createComponent('XOR',450,20); x1.name='X1';
+    const a1=createComponent('AND',450,140); a1.name='A1';
+    const x2=createComponent('XOR',450,260); x2.name='X2';
+    const a2=createComponent('AND',450,380); a2.name='A2';
+    const x3=createComponent('XOR',450,500); x3.name='X3';
+    // horloge commune
+    ff.forEach(f=>wires.push({from:{id:clk.id,port:0},to:{id:f.id,port:1}}));
+    // FF0 = bascule T : D = Q̅0
+    wires.push({from:{id:ff[0].id,port:1},to:{id:ff[0].id,port:0}});
+    // FF1 : D1 = Q1 ⊕ Q0
+    wires.push({from:{id:ff[1].id,port:0},to:{id:x1.id,port:0}});
+    wires.push({from:{id:ff[0].id,port:0},to:{id:x1.id,port:1}});
+    wires.push({from:{id:x1.id,port:0},to:{id:ff[1].id,port:0}});
+    // FF2 : D2 = Q2 ⊕ (Q1·Q0)
+    wires.push({from:{id:ff[0].id,port:0},to:{id:a1.id,port:0}});
+    wires.push({from:{id:ff[1].id,port:0},to:{id:a1.id,port:1}});
+    wires.push({from:{id:ff[2].id,port:0},to:{id:x2.id,port:0}});
+    wires.push({from:{id:a1.id,port:0},to:{id:x2.id,port:1}});
+    wires.push({from:{id:x2.id,port:0},to:{id:ff[2].id,port:0}});
+    // FF3 : D3 = Q3 ⊕ (Q2·Q1·Q0)
+    wires.push({from:{id:a1.id,port:0},to:{id:a2.id,port:0}});
+    wires.push({from:{id:ff[2].id,port:0},to:{id:a2.id,port:1}});
+    wires.push({from:{id:ff[3].id,port:0},to:{id:x3.id,port:0}});
+    wires.push({from:{id:a2.id,port:0},to:{id:x3.id,port:1}});
+    wires.push({from:{id:x3.id,port:0},to:{id:ff[3].id,port:0}});
+    // afficheur hexadécimal : FF0 = bit de poids faible
+    const hex=createComponent('DISPLAY7',680,120); hex.name='HEX';
+    for(let i=0;i<4;i++) wires.push({from:{id:ff[i].id,port:0},to:{id:hex.id,port:i}});
+    // LED binaires Q3→Q0
+    for(let i=3;i>=0;i--){ const l=createComponent('LED',680,280+(3-i)*80); l.name='Q'+i; wires.push({from:{id:ff[i].id,port:0},to:{id:l.id,port:0}}); }
+    simulate(); render(); fitView();
   }},
   {id:'tp6', tag:'TP6 • UAL', title:'Mini UAL 1-bit', desc:'UAL : 00=AND 01=OR 10=ADD 11=XOR', diff:'Expert', build:()=>{
     components=[]; wires=[]; nextId=1;
